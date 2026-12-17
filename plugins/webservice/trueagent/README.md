@@ -1,0 +1,42 @@
+# TrueAgent MCP · automatic Moodle sign-in
+
+Moodle 4.5, component `webservice_trueagent`, version 2026121802. PHP and normal Moodle cron only; no Node service is needed on the host.
+
+## Connect ChatGPT
+
+1. Upgrade **only this webservice plugin** using the ZIP from the GitHub release. Finish the Moodle upgrade in Site administration → Notifications. Back up code and database first; use staging before production.
+2. In Site administration → Plugins → Web services, enable web services and the **TrueAgent** protocol. In TrueAgent MCP settings enable **Enable MCP endpoint** and **Automatic OAuth clients**. **Leave Manual OAuth clients empty.** No client ID, callback entry or per-person record needs to be typed there.
+3. Open **Manage OAuth clients and enable discovery routes**. On Apache/LiteSpeed, click **Enable OAuth discovery route** once. This prepends one narrowly scoped rule to the root `.htaccess` and backs up its previous contents in moodledata. The discovery test link must return JSON, not a login page or 404. If the root file is not writable, the page shows the exact rule for the host. Subdirectory Moodle installations need that rule at the domain root, not inside the Moodle subdirectory. Nginx needs an equivalent location configured by the host.
+4. Run **Synchronize service functions** once, and again after adding plugins that register external functions. Do not add each user manually to the service: explicit OAuth consent adds their own account to the dedicated restricted service without changing their role. Existing service-user IP and expiry restrictions remain in force.
+5. Add a custom MCP app in ChatGPT using **OAuth** authentication and URL `https://YOUR-MOODLE-HOST/webservice/trueagent/server.php`. Leave optional client ID/secret fields empty so it uses automatic client discovery/registration. ChatGPT account/workspace policy still determines whether custom apps can be added.
+6. Connecting opens Moodle's own login (including configured Moodle SSO), then **Continue to Moodle** consent for the signed-in account. If already signed into Moodle, it goes straight to consent. No password is collected by this plugin. Each account receives its own one-hour token. After expiry the client must reauthorize; refresh tokens are not currently implemented.
+
+For TrueLearners, the MCP URL is **https://truelearners.org/webservice/trueagent/server.php**. The issuer is **https://truelearners.org/webservice/trueagent**. Discovery is **https://truelearners.org/.well-known/oauth-authorization-server/webservice/trueagent**. Protected-resource metadata is advertised directly in unauthenticated responses.
+
+## No manual client list to maintain
+
+ChatGPT's official `https://chatgpt.com/oauth/client.json` metadata is fetched over HTTPS, with redirects disabled, strict origin/path checks, size and time limits, exact callback matching and a one-hour cache. Its stable callback is `https://chatgpt.com/connector_platform_oauth_redirect`. Callback-specific ChatGPT metadata documents are also supported. The administrator never needs to enter either value in the legacy textarea.
+
+Other compatible MCP clients use OAuth Dynamic Client Registration at `register.php`. Public registration accepts exact HTTPS redirects and the public-client authorization-code flow only. It grants no account access. Every connection still needs Moodle authentication, explicit CSRF-protected consent, S256 PKCE, the exact resource/audience and a short-lived single-use code. Global registration is limited to 20 new clients per minute and 2,000 stored clients. Unused dynamic clients expire after 30 days. Disable Automatic OAuth clients to stop new registration.
+
+The management page lists application names, IDs, redirect URLs, registration source and enabled state. **Edit** saves an administrator override which metadata refresh cannot overwrite. **Revoke** blocks the client's OAuth tokens immediately; disabling a client also prevents new authorization and token issuance. Re-enabling restores unexpired tokens. A revoked client is retained so it cannot silently re-register under the same ID. Other independently registered applications remain independent clients.
+
+Manual OAuth clients remains an optional legacy import field, not a user list. The normal setup leaves it empty. A shared ChatGPT application identifies the app, while separate Moodle sessions identify people.
+
+## Permissions and scope
+
+No role is assigned or elevated. Native Moodle token authentication still checks account status, service membership, token restrictions and expiry; each external function checks its current native Moodle capabilities and context. An administrator retains administrator powers; a teacher or student retains only the actions their Moodle account permits. The bridge exposes registered Moodle external functions synchronized into the dedicated service, not arbitrary PHP or every browser-only administration screen. OAuth registration is not an unrestricted admin backdoor.
+
+Existing manually created native service tokens keep native authentication. Client revocation controls newly issued OAuth tokens; revoke older manually created tokens in Moodle's token administration. This plugin does not install itself, modify production, send emails or assign admin accounts.
+
+## Discovery and rollback
+
+The root route is required by OAuth metadata discovery for an issuer with a path. The plugin's bundled `.htaccess` also provides the issuer-relative fallback. Plugin installation itself does not write root routing files; an authenticated site administrator must click the routing action. The action uses Moodle session checks, an exclusive file lock and a moodledata backup, and refuses symlinks. Keep Apache/LiteSpeed rewrite enabled.
+
+To remove discovery, delete only the marked BEGIN/END TrueAgent OAuth discovery block from the root `.htaccess`. Restore a backup only if no unrelated routing edits occurred since it was made. Disable the endpoint and protocol for immediate rollback without deleting configuration or accounts. Restore matching database/code backups for a full version rollback; do not uninstall to downgrade.
+
+## Verification
+
+`tests/mcp-oauth.mjs` runs the real PHP endpoints under PHP 8.3 WASM with substitute Moodle authentication/database services. It checks discovery consistency, automatic ChatGPT metadata registration, DCR, invalid HTTPS callbacks, login return URL, consent, cancellation and issuer responses, PKCE and replay rejection, separate account tokens, and revoked clients. It does not perform a real Moodle login or a live ChatGPT connection. The official MCP SDK transport regression is tested separately with mocked Moodle services. Test discovery, admin/teacher/student permissions, token expiry and actual ChatGPT linking on your installed Moodle before relying on privileged actions.
+
+References: [OpenAI MCP authentication](https://developers.openai.com/plugins/build/auth), [RFC 7591](https://www.rfc-editor.org/rfc/rfc7591), [RFC 9207](https://www.rfc-editor.org/rfc/rfc9207).

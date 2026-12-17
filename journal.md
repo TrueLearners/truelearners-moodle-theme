@@ -19,3 +19,7 @@ Added live activity-name and page-content lookup for enrolled courses when the s
 ## Search admin tools 2026121802
 
 Added staff action planning with exact function and argument review, current-session Moodle execution, role rechecks and single-use confirmation plans. Added an administrator ZIP upload route into Moodle's native plugin validation and upgrade flow. The release workflow publishes only the search plugin archive.
+
+## MCP automatic sign-in 2026121802
+
+Added automatic ChatGPT client metadata and public dynamic registration, eliminating per-person client entries while retaining Moodle login, consent and native permissions. Added an administrator registry with editable redirects and immediate OAuth-client revocation, plus a backed-up discovery routing action for shared hosting. Added PHP endpoint and MCP transport verification and a dedicated workflow that publishes only the MCP protocol ZIP.

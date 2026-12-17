@@ -1,35 +1,39 @@
 <?php
+// SPDX-License-Identifier: GPL-3.0-or-later
 require_once(__DIR__.'/../../config.php');
 require_once($CFG->dirroot.'/webservice/lib.php');
-require_login();
-if (isguestuser() || !is_https() || !get_config('webservice_trueagent','enabled')) {
-    throw new moodle_exception('nopermissions','error','','MCP');
-}
-$client=required_param('client_id',PARAM_ALPHANUMEXT);
-$redirect=required_param('redirect_uri',PARAM_URL);
+use webservice_trueagent\local\oauth;
+if (!is_https() || !get_config('webservice_trueagent','enabled')) throw new moodle_exception('nopermissions','error','','MCP');
+$client=required_param('client_id',PARAM_RAW_TRIMMED);
+$redirect=required_param('redirect_uri',PARAM_RAW_TRIMMED);
 $challenge=required_param('code_challenge',PARAM_RAW_TRIMMED);
-$state=required_param('state',PARAM_RAW_TRIMMED);
-$method=required_param('code_challenge_method',PARAM_ALPHAEXT);
-$resource=required_param('resource',PARAM_URL);
-$expected=(new moodle_url('/webservice/trueagent/server.php'))->out(false);
-$approved=false;
-foreach (preg_split('/\R/',(string)get_config('webservice_trueagent','oauthclients')) as $line) {
-    $parts=array_map('trim',explode('|',$line,2));
-    if ($parts===[$client,$redirect] && str_starts_with($redirect,'https://')) $approved=true;
-}
-if (!$approved || $method!=='S256' || !preg_match('/^[a-zA-Z0-9_-]{43}$/D',$challenge) || $resource!==$expected) {
-    throw new invalid_parameter_exception('Invalid OAuth client, resource or redirect.');
-}
+$state=optional_param('state','',PARAM_RAW_TRIMMED);
+$method=optional_param('code_challenge_method','',PARAM_ALPHAEXT);
+$resource=optional_param('resource','',PARAM_RAW_TRIMMED);
+$record=oauth::resolve($client,$redirect);
+// Never redirect to an unvalidated client callback, even for an OAuth error.
+if (!$record || strlen($state)>4096) throw new invalid_parameter_exception('Invalid or disabled OAuth client or redirect.');
+$respond=static function(array $params) use ($redirect,$state): never {
+    redirect(new moodle_url($redirect,$params+['state'=>$state,'iss'=>oauth::issuer()])); exit;
+};
+if (optional_param('response_type','',PARAM_ALPHA)!=='code') $respond(['error'=>'unsupported_response_type']);
+if ($method!=='S256' || !preg_match('/^[a-zA-Z0-9_-]{43}$/D',$challenge) || $resource!==oauth::resource()) $respond(['error'=>'invalid_request']);
+$scope=optional_param('scope','moodle',PARAM_RAW_TRIMMED);
+if ($scope!=='' && $scope!=='moodle') $respond(['error'=>'invalid_scope']);
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/webservice/trueagent/authorize.php',[
     'client_id'=>$client,'redirect_uri'=>$redirect,'code_challenge'=>$challenge,'state'=>$state,
-    'code_challenge_method'=>$method,'resource'=>$resource]));
-$PAGE->set_heading('Connect Moodle');
-$PAGE->set_title('Connect Moodle');
+    'code_challenge_method'=>$method,'resource'=>$resource,'response_type'=>'code','scope'=>'moodle']));
+$PAGE->set_heading('Continue to Moodle');
+$PAGE->set_title('Continue to Moodle');
+// Store the full OAuth URL before Moodle redirects to its own login/SSO.
+require_login(null,false);
+if (isguestuser() || !has_capability('webservice/trueagent:use',context_system::instance())) $respond(['error'=>'access_denied']);
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     require_sesskey();
-    require_capability('webservice/trueagent:use',context_system::instance());
+    if (optional_param('deny',0,PARAM_BOOL)) $respond(['error'=>'access_denied']);
     $service=$DB->get_record('external_services',['shortname'=>'truelearners_mcp','enabled'=>1], '*',MUST_EXIST);
+    $transaction=$DB->start_delegated_transaction();
     if (!$DB->record_exists('external_services_users',['externalserviceid'=>$service->id,'userid'=>$USER->id])) {
         $DB->insert_record('external_services_users',(object)['externalserviceid'=>$service->id,'userid'=>$USER->id,
             'iprestriction'=>'','validuntil'=>0,'timecreated'=>time()]);
@@ -37,9 +41,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     $code=bin2hex(random_bytes(32));
     set_config('code_'.hash('sha256',$code),json_encode(['userid'=>$USER->id,'client'=>$client,'redirect'=>$redirect,
         'challenge'=>$challenge,'resource'=>$resource,'expires'=>time()+120]),'webservice_trueagent');
-    redirect(new moodle_url($redirect,['code'=>$code,'state'=>$state]));
+    $transaction->allow_commit();
+    $record->lastused=time(); oauth::save($record);
+    $respond(['code'=>$code]);
 }
-echo $OUTPUT->header(),'<p>Connect ',s($client),' to Moodle as ',s(fullname($USER)),
-    '. Tools run with your Moodle permissions. This connection can change or delete data when your account has those capabilities.</p>',
+echo $OUTPUT->header(),'<h2>Connect ',s($record->client_name),' to your Moodle account</h2><p>Signed in as ',s(fullname($USER)),
+    '. This connection uses your current Moodle permissions. Administrators can administer the site; teachers and students keep their existing course permissions. No additional role is granted.</p>',
+    '<p>The application may read, change or delete data when your Moodle account permits it. Only continue if you trust this application.</p>',
     '<form method="post" action="',$PAGE->url->out(),'"><input type="hidden" name="sesskey" value="',sesskey(),
-    '"><button class="btn btn-primary">Authorize connection</button></form>',$OUTPUT->footer();
+    '"><button class="btn btn-primary" name="approve" value="1">Continue to Moodle</button> ',
+    '<button class="btn btn-secondary" name="deny" value="1">Cancel</button></form>',$OUTPUT->footer();

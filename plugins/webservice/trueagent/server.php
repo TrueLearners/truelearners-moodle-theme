@@ -30,16 +30,12 @@ $origin = $site['scheme'].'://'.$site['host'].(isset($site['port']) ? ':'.$site[
 if (!empty($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== $origin) {
     $reply(['error'=>'Origin not allowed'], 403);
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Allow: POST');
-    $reply(['error'=>'Use POST'], 405);
-}
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
 $server = new mcp_server(WEBSERVICE_AUTHMETHOD_PERMANENT_TOKEN);
 $allowed = false;
 if (preg_match('/^Bearer ([a-zA-Z0-9]{16,128})$/iD', $auth, $match)) {
     try {
-        $allowed = $server->connect($match[1]);
+        $allowed = \webservice_trueagent\local\oauth::access_allowed($match[1]) && $server->connect($match[1]);
     } catch (Throwable $exception) {
         $allowed = false;
     }
@@ -47,6 +43,11 @@ if (preg_match('/^Bearer ([a-zA-Z0-9]{16,128})$/iD', $auth, $match)) {
 if (!$allowed) {
     header('WWW-Authenticate: Bearer resource_metadata="'.(new moodle_url('/webservice/trueagent/metadata.php',['resource'=>1]))->out(false).'"');
     $reply(['error'=>'A valid token for the dedicated Moodle MCP service is required'], 401);
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    $reply(['error'=>'Use POST'],405);
 }
 
 $error = static function (int $code, string $message, mixed $id = null) use ($reply): never {

@@ -1,0 +1,33 @@
+name: MCP protocol release
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugins/webservice/trueagent/version.php
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install PHP fixture runtime
+        run: npm install --no-save --prefix tests @php-wasm/node@3.1.71 @php-wasm/universal@3.1.71 @modelcontextprotocol/sdk@1.32.2
+      - name: Verify OAuth endpoints and account isolation
+        run: |
+          node tests/mcp-oauth.mjs
+          node tests/mcp-native.mjs
+      - name: Package and verify only MCP plugin
+        run: python3 scripts/package-mcp.py
+      - name: Publish only MCP ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(find dist -name 'webservice-trueagent-*.zip')
+          version=${archive##*trueagent-}
+          version=${version%.zip}
+          gh release create "mcp-$version" "$archive" --target "$GITHUB_SHA" --title "MCP automatic Moodle sign-in $version" --notes-file plugins/webservice/trueagent/RELEASE.md
