@@ -9,7 +9,7 @@ final class expire_codes extends \core\task\scheduled_task {
     $client=json_decode($value);
     if($client && $client->source==='dynamic' && !empty($client->enabled) && ($client->lastused??$client->created)<time()-30*DAYSECS)unset_config($key,'webservice_trueagent');
    }
-   if(str_starts_with($key,'code_') || str_starts_with($key,'access_')){
+   if(str_starts_with($key,'code_') || str_starts_with($key,'access_') || str_starts_with($key,'refresh_') || str_starts_with($key,'family_')){
     $code=json_decode($value);
     if(!$code||$code->expires<time())unset_config($key,'webservice_trueagent');
    }

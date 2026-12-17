@@ -78,5 +78,5 @@ abstract class webservice_base_server {
 }
 require __DIR__.'/webservice/trueagent/classes/local/mcp_server.php';
 class_alias('FixtureOAuth','webservice_trueagent\\local\\oauth');
-class FixtureOAuth {static function access_allowed($token){return true;}}
+class FixtureOAuth {static function access_allowed($token){return true;}static function issuer(){return 'https://moodle.invalid/webservice/trueagent';}static function challenge(){return 'Bearer resource_metadata="https://moodle.invalid/webservice/trueagent/metadata.php?resource=1"';}}
 }

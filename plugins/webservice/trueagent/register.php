@@ -30,7 +30,7 @@ try {
     http_response_code(201);
     echo json_encode(['client_id'=>$record->client_id, 'client_id_issued_at'=>$record->created,
         'client_name'=>$record->client_name, 'redirect_uris'=>$record->redirect_uris,
-        'token_endpoint_auth_method'=>'none', 'grant_types'=>['authorization_code'], 'response_types'=>['code']]);
+        'token_endpoint_auth_method'=>'none', 'grant_types'=>['authorization_code','refresh_token'], 'response_types'=>['code']]);
 } catch (\invalid_parameter_exception $error) {
     $fail(400, 'invalid_client_metadata');
 } finally { $lock->release(); }

@@ -12,7 +12,7 @@ if (optional_param('resource',0,PARAM_BOOL)) {
 } else {
     $metadata=['issuer'=>$base,'authorization_endpoint'=>$base.'/authorize.php','token_endpoint'=>$base.'/token.php',
         'authorization_response_iss_parameter_supported'=>true,
-        'response_types_supported'=>['code'],'grant_types_supported'=>['authorization_code'],
+        'response_types_supported'=>['code'],'grant_types_supported'=>['authorization_code','refresh_token'],
         'code_challenge_methods_supported'=>['S256'],'token_endpoint_auth_methods_supported'=>['none'],'scopes_supported'=>['moodle']];
     if (get_config('webservice_trueagent','autoclients') !== '0') {
         $metadata['client_id_metadata_document_supported']=true;

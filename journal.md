@@ -23,3 +23,7 @@ Added staff action planning with exact function and argument review, current-ses
 ## MCP automatic sign-in 2026121802
 
 Added automatic ChatGPT client metadata and public dynamic registration, eliminating per-person client entries while retaining Moodle login, consent and native permissions. Added an administrator registry with editable redirects and immediate OAuth-client revocation, plus a backed-up discovery routing action for shared hosting. Added PHP endpoint and MCP transport verification and a dedicated workflow that publishes only the MCP protocol ZIP.
+
+## MCP monthly connections 2026121803
+
+Added rotating refresh tokens with a fixed 30-day lifetime, per-refresh account and service checks, and connection revocation on authentic token reuse. Diagnosed the live disabled endpoint and missing discovery route, then added public discovery challenges, issuer-relative fallbacks and an admin repair action which preserves other protocols and host rules. Expanded endpoint tests for refresh binding, current permissions, expiry and discovery repair, and published only the MCP protocol ZIP.

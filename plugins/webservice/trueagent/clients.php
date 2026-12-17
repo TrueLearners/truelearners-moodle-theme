@@ -14,19 +14,18 @@ $edit=optional_param('edit','',PARAM_ALPHANUMEXT);
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     require_sesskey();
     $action=required_param('action',PARAM_ALPHA);
-    if ($action==='routes') {
+    if ($action==='routes' || $action==='repair') {
         $file=$CFG->dirroot.'/.htaccess';
         if (is_link($file)) throw new invalid_parameter_exception('Refusing a symbolic link.');
         $stream=@fopen($file,'c+');
         if (!$stream || !flock($stream,LOCK_EX)) throw new moodle_exception('error','error','','Root .htaccess is not writable. Ask your host to add the displayed rule.');
         try {
             $before=stream_get_contents($stream);
-            if (str_contains($before,'# BEGIN TrueAgent OAuth discovery')) {
-                $message='Discovery rules are already installed. Existing rules were kept.';
-            } else {
+            {
                 $backup=make_plugin_directory('webservice_trueagent').'/htaccess-'.time().'-'.bin2hex(random_bytes(4)).'.bak';
                 if (file_put_contents($backup,$before)===false) throw new moodle_exception('error','error','','Cannot save routing backup.');
-                $after=oauth::routes()."\n".$before;
+                $clean=preg_replace('/# BEGIN TrueAgent OAuth discovery\R.*?# END TrueAgent OAuth discovery\R?/s','',$before);
+                $after=oauth::routes()."\n".$clean;
                 rewind($stream);
                 if (fwrite($stream,$after)!==strlen($after) || !ftruncate($stream,strlen($after))) {
                     rewind($stream); fwrite($stream,$before); ftruncate($stream,strlen($before));
@@ -36,6 +35,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $message='Discovery rules installed. The previous file was backed up in moodledata/webservice_trueagent. Test the discovery link below.';
             }
         } finally { flock($stream,LOCK_UN); fclose($stream); }
+        if ($action==='repair') {
+            $protocols=array_filter(array_map('trim',explode(',',$CFG->webserviceprotocols??'')));
+            if (!in_array('trueagent',$protocols,true)) $protocols[]='trueagent';
+            set_config('webserviceprotocols',implode(',',$protocols));
+            set_config('enablewebservices',1);
+            set_config('enabled',1,'webservice_trueagent');
+            set_config('autoclients',1,'webservice_trueagent');
+            $message.=' MCP transport, web services, protocol and automatic OAuth are enabled. Existing user roles were kept.';
+        }
     } else {
         $key=required_param('clientkey',PARAM_ALPHANUMEXT);
         if (!preg_match('/^client_[a-f0-9]{64}$/D',$key)) throw new invalid_parameter_exception('Invalid client key');
@@ -87,7 +95,9 @@ if ($path==='') $origin=$CFG->wwwroot;
 $discovery=$origin.'/.well-known/oauth-authorization-server/'.($path===''?'':$path.'/').'webservice/trueagent';
 echo '<h2>OAuth discovery routing</h2><p>Apache and LiteSpeed need one exact discovery route at the Moodle root. This button prepends only that rule and backs up the existing .htaccess in moodledata. It does not replace existing site rules. No rewrite changes happen just by installing this plugin.</p>',
     '<form method="post"><input type="hidden" name="sesskey" value="',sesskey(),'">',
+    '<button class="btn btn-primary" name="action" value="repair">Enable MCP and repair discovery</button> ',
     '<button class="btn btn-secondary" name="action" value="routes">Enable OAuth discovery route</button></form>',
+    '<p>The repair button enables Moodle web services, the TrueAgent protocol, endpoint and automatic OAuth registration. It preserves other protocols and does not grant roles. It also updates the marked discovery rules, preserving unrelated rules.</p>',
     '<p>',html_writer::link($discovery,'Test OAuth discovery (must return JSON)'),'</p>',
     '<p>If root files are not writable, give your host this exact rule for the Moodle root .htaccess. Nginx needs an equivalent host-managed location.</p><pre>',s(oauth::routes()),'</pre>',
     '<p>Rollback routing: remove only the BEGIN/END TrueAgent OAuth discovery block. Restore the backup only if no other rules changed since installation.</p>',

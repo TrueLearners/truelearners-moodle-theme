@@ -12,6 +12,16 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+// Discovery remains public even when the transport is not enabled yet.
+$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+if (parse_url($CFG->wwwroot,PHP_URL_SCHEME)==='https' && $auth === '' && in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD','POST'],true)) {
+    header('WWW-Authenticate: '.\webservice_trueagent\local\oauth::challenge());
+    http_response_code(401);
+    if ($_SERVER['REQUEST_METHOD']!=='HEAD') echo json_encode(['error'=>'Authentication required',
+        'resource_metadata'=>\webservice_trueagent\local\oauth::issuer().'/metadata.php?resource=1']);
+    exit;
+}
+
 $reply = static function (array $body, int $status = 200): never {
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);

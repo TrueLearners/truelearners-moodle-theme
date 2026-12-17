@@ -14,7 +14,7 @@ namespace core\session {class manager{static function set_user($u){$GLOBALS['USE
 namespace core_external {class util{static function generate_token($a,$b,$userid,$c,$d,$e,$f){$token=bin2hex(random_bytes(32));file_put_contents('/last-token.json',json_encode(['userid'=>$userid,'token'=>$token]));return $token;}}}
 namespace {
 define('MOODLE_INTERNAL',true);define('PARAM_RAW_TRIMMED',1);define('PARAM_URL',2);define('PARAM_ALPHANUM',3);define('PARAM_ALPHAEXT',4);define('PARAM_BOOL',5);define('PARAM_ALPHA',6);define('PARAM_ALPHANUMEXT',7);define('PARAM_TEXT',8);define('MUST_EXIST',1);define('EXTERNAL_TOKEN_PERMANENT',1);
-$CFG=(object)['dirroot'=>'/www','libdir'=>'/www/lib','wwwroot'=>'https://moodle.invalid'];
+$CFG=(object)['dirroot'=>'/www','libdir'=>'/www/lib','wwwroot'=>'https://moodle.invalid','webserviceprotocols'=>'rest,soap'];
 $USER=(object)['id'=>(int)($_SERVER['HTTP_X_USER']??0),'firstname'=>'Fixture','lastname'=>'User'];
 class context_system{static function instance(){return new self;}}
 class moodle_exception extends \Exception{} class invalid_parameter_exception extends \Exception{}
@@ -27,11 +27,12 @@ function s($x){return htmlspecialchars((string)$x);}
 function optional_param($k,$d,$type){return $_POST[$k]??$_GET[$k]??$d;}
 function required_param($k,$type){if(!isset($_POST[$k])&&!isset($_GET[$k]))throw new invalid_parameter_exception($k);return optional_param($k,null,$type);}
 function get_config($p,$k=null){$r=file_exists('/store.json')?json_decode(file_get_contents('/store.json'),true):['enabled'=>'1'];return $k===null?(object)$r:($r[$k]??false);}
-function set_config($k,$v,$p){$r=(array)get_config($p);$r[$k]=$v;file_put_contents('/store.json',json_encode($r));}
+function set_config($k,$v,$p=null){$r=(array)get_config($p);$r[$k]=$v;file_put_contents('/store.json',json_encode($r));}
 function unset_config($k,$p){$r=(array)get_config($p);unset($r[$k]);file_put_contents('/store.json',json_encode($r));}
-function is_https(){return true;}
+function is_https(){return true;}function getremoteaddr(){return '127.0.0.1';}function address_in_subnet($a,$b){return $a===$b;}
+function make_plugin_directory($name){if(!is_dir('/backup'))mkdir('/backup');return '/backup';}
 function isguestuser(){return empty($GLOBALS['USER']->id);}
-function has_capability($cap,$ctx,$u=null){return ($u??$GLOBALS['USER'])->id>0;}
+function has_capability($cap,$ctx,$u=null){$state=file_exists('/account.json')?json_decode(file_get_contents('/account.json')):(object)[];return empty($state->denied)&&($u??$GLOBALS['USER'])->id>0;}
 function require_capability($cap,$ctx){if($GLOBALS['USER']->id!==1)throw new moodle_exception('Admin only');}
 function require_login(...$x){if(isguestuser()){header('Location: https://moodle.invalid/login/index.php?return='.urlencode($GLOBALS['PAGE']->url->out(false)),true,303);exit;}}
 function require_sesskey(){if(optional_param('sesskey','',1)!=='fixture-session')throw new moodle_exception('Bad session');}
@@ -42,7 +43,13 @@ class html_table{public $head=[],$data=[];}
 class html_writer{static function link($url,$text){return '<a href="'.s((string)$url).'">'.s($text).'</a>';}static function table($t){return '<table><thead><tr><th>'.implode('</th><th>',$t->head).'</th></tr></thead><tbody>'.implode('',array_map(fn($r)=>'<tr><td>'.implode('</td><td>',$r).'</td></tr>',$t->data)).'</tbody></table>';}}
 $OUTPUT=new class{function header(){return '<!doctype html><html><body>'; }function footer(){return '</body></html>';}};
 $DB=new class{
- function get_record($table,$conditions,...$rest){if($table==='user')return (object)['id'=>$conditions['id'],'deleted'=>0,'suspended'=>0];return (object)['id'=>9];}
+ function get_record($table,$conditions,...$rest){
+  $state=file_exists('/account.json')?json_decode(file_get_contents('/account.json')):(object)[];
+  if($table==='user'){if(!empty($state->suspended))throw new moodle_exception('Suspended');return (object)['id'=>$conditions['id'],'deleted'=>0,'suspended'=>0,'confirmed'=>isset($state->unconfirmed)?0:1,'auth'=>isset($state->nologin)?'nologin':'manual'];}
+  if($table==='external_services_users')return !empty($state->removed)?false:(object)['id'=>9,'validuntil'=>empty($state->expired)?0:time()-1,'iprestriction'=>empty($state->ip)?'':'192.0.2.1'];
+  return (object)['id'=>9];
+ }
+ function get_field($table,$field,$conditions){return get_config('webservice_trueagent',$conditions['name']);}
  function record_exists($table,$conditions){return false;}
  function insert_record($table,$r){file_put_contents('/member.json',json_encode($r));return 1;}
  function start_delegated_transaction(){return new class{function allow_commit(){}};}
@@ -59,10 +66,11 @@ const json=r=>{assert.equal(r.errors,'');return JSON.parse(r.text);};
 const location=r=>{assert.equal(r.httpStatusCode,303,r.text);return new URL(r.headers.location[0]);};
 try {
  const meta=json(await request('metadata.php'));
+ assert(meta.grant_types_supported.includes('refresh_token'));
  assert.equal(meta.authorization_response_iss_parameter_supported,true);assert.equal(meta.client_id_metadata_document_supported,true);
  assert.equal(meta.token_endpoint_auth_methods_supported[0],'none');
  assert.equal(json(await request('metadata.php',{query:'?resource=1'})).authorization_servers[0],meta.issuer);
- const input={client_name:'Fixture MCP',redirect_uris:['https://client.invalid/callback']};
+ const input={client_name:'Fixture MCP',redirect_uris:['https://client.invalid/callback'],grant_types:['authorization_code','refresh_token']};
  const reg=await request('register.php',{method:'POST',body:input});assert.equal(reg.httpStatusCode,201);const client=json(reg);
  assert(client.client_id.startsWith('tl_'));assert(!client.client_secret);
  const bad=await request('register.php',{method:'POST',body:{...input,redirect_uris:['http://client.invalid']}});assert.equal(bad.httpStatusCode,400);
@@ -82,6 +90,29 @@ try {
  assert.equal((await request('token.php',{method:'POST',body:tokenbody.toString()})).httpStatusCode,400);
  const second=await consent(3);assert.notEqual(second.searchParams.get('code'),code);
  tokenbody.set('code',second.searchParams.get('code'));tokenbody.set('code_verifier','w'.repeat(64));assert.equal((await request('token.php',{method:'POST',body:tokenbody.toString()})).httpStatusCode,400);
+
+ // Rotate automatically without cookies or a browser session. Bind the same account, client and audience.
+ const refreshBody=new URLSearchParams({grant_type:'refresh_token',refresh_token:token.refresh_token,client_id:params.get('client_id'),resource});
+ assert(token.refresh_token);assert(token.refresh_token_expires_in>29*86400);
+ const wrong=new URLSearchParams(refreshBody);wrong.set('client_id','another-app');assert.equal((await request('token.php',{method:'POST',body:wrong.toString()})).httpStatusCode,400);
+ wrong.set('client_id',params.get('client_id'));wrong.set('resource','https://other.invalid');assert.equal((await request('token.php',{method:'POST',body:wrong.toString()})).httpStatusCode,400);
+ const forged=new URLSearchParams(refreshBody);forged.set('refresh_token',token.refresh_token.slice(0,-1)+(token.refresh_token.endsWith('0')?'1':'0'));assert.equal((await request('token.php',{method:'POST',body:forged.toString()})).httpStatusCode,400);
+ assert(!php.readFileAsText('/store.json').includes(token.refresh_token));
+ const refreshed=json(await request('token.php',{method:'POST',body:refreshBody.toString()}));assert(refreshed.refresh_token);assert.notEqual(refreshed.refresh_token,token.refresh_token);assert.equal(JSON.parse(php.readFileAsText('/last-token.json')).userid,2);
+ refreshBody.set('refresh_token',refreshed.refresh_token);
+ for(const state of [{suspended:true},{denied:true},{removed:true},{expired:true},{unconfirmed:true},{nologin:true},{ip:true}]){
+  php.writeFile('/account.json',JSON.stringify(state));assert.equal((await request('token.php',{method:'POST',body:refreshBody.toString()})).httpStatusCode,400);
+ }
+ php.writeFile('/account.json','{}');
+ const stillvalid=json(await request('token.php',{method:'POST',body:refreshBody.toString()}));assert(stillvalid.access_token);refreshBody.set('refresh_token',stillvalid.refresh_token);
+ const saved=JSON.parse(php.readFileAsText('/store.json'));const familykey='family_'+stillvalid.refresh_token.split('.')[0];const family=JSON.parse(saved[familykey]);const deadline=family.expires;
+ const normal=json(await request('token.php',{method:'POST',body:refreshBody.toString()}));assert.equal(JSON.parse(JSON.parse(php.readFileAsText('/store.json'))[familykey]).expires,deadline);
+ // Reusing an old authentic token invalidates the entire connection, including its newer access token.
+ refreshBody.set('refresh_token',token.refresh_token);assert.equal((await request('token.php',{method:'POST',body:refreshBody.toString()})).httpStatusCode,400);
+ refreshBody.set('refresh_token',normal.refresh_token);assert.equal((await request('token.php',{method:'POST',body:refreshBody.toString()})).httpStatusCode,400);
+ const revokedFamily=await php.run({code:`<?php require '/www/config.php';echo \\webservice_trueagent\\local\\oauth::access_allowed('${normal.access_token}')?'YES':'NO';`});assert.equal(revokedFamily.text,'NO');
+ const expiredstore=JSON.parse(php.readFileAsText('/store.json'));const expirefamily=JSON.parse(expiredstore[familykey]);expirefamily.revoked=false;expirefamily.expires=1;expiredstore[familykey]=JSON.stringify(expirefamily);php.writeFile('/store.json',JSON.stringify(expiredstore));
+ assert.equal((await request('token.php',{method:'POST',body:refreshBody.toString()})).httpStatusCode,400);
  const store=JSON.parse(php.readFileAsText('/store.json'));const key=Object.keys(store).find(k=>k.startsWith('client_')&&JSON.parse(store[k]).client_id===params.get('client_id'));
  const record=JSON.parse(store[key]);record.enabled=0;store[key]=JSON.stringify(record);php.writeFile('/store.json',JSON.stringify(store));
  const check=await php.run({code:`<?php require '/www/config.php';echo \\webservice_trueagent\\local\\oauth::access_allowed('${token.access_token}')?'ALLOWED':'REVOKED';`});assert.equal(check.text,'REVOKED');
@@ -89,9 +120,11 @@ try {
  const editResponse=await request('clients.php',{user:1,method:'POST',body:new URLSearchParams({action:'save',clientkey:key,clientname:'School ChatGPT',redirects:params.get('redirect_uri'),sesskey:'fixture-session'}).toString()});location(editResponse);
  assert.equal(JSON.parse(JSON.parse(php.readFileAsText('/store.json'))[key]).source,'manual');
  const studentAdmin=await request('clients.php',{user:3});assert(studentAdmin.httpStatusCode>=400);
+ php.writeFile('/www/.htaccess','# Existing hosting rules\n');
+ const repair=await request('clients.php',{user:1,method:'POST',body:new URLSearchParams({action:'repair',sesskey:'fixture-session'}).toString()});assert.equal(repair.httpStatusCode,200,repair.text);assert(repair.text.includes('MCP transport'));assert(php.readFileAsText('/www/.htaccess').includes('# Existing hosting rules'));assert.equal(JSON.parse(php.readFileAsText('/store.json')).webserviceprotocols,'rest,soap,trueagent');
  const route=await php.run({code: "<?php require '/www/config.php';echo \\webservice_trueagent\\local\\oauth::routes();"});assert(route.text.includes('^\\.well-known/oauth-authorization-server/webservice/trueagent$ /webservice/trueagent/metadata.php'));
  const dcrparams=new URLSearchParams(params);dcrparams.set('client_id',client.client_id);dcrparams.set('redirect_uri',input.redirect_uris[0]);
  const dynamic=await request('authorize.php',{query:'?'+dcrparams,user:3});assert(dynamic.text.includes('Fixture MCP'));
  dcrparams.set('redirect_uri','https://attacker.invalid/callback');const mismatch=await request('authorize.php',{query:'?'+dcrparams,user:3});assert(!mismatch.headers.location);
- console.log('PASS: discovery metadata, automatic ChatGPT CIMD, DCR, HTTPS validation, login return URL, consent/denial issuer, PKCE, one-use codes, per-user tokens, client revocation, admin edit/revoke display, non-admin management denial, discovery rule, exact callback rejection.');
+ console.log('PASS: discovery metadata, automatic ChatGPT CIMD, DCR, HTTPS validation, login return URL, consent/denial issuer, PKCE, one-use codes, per-user tokens, client revocation, admin edit/revoke display, non-admin management denial, discovery repair with preserved host rules, refresh rotation, 30-day absolute expiry, account/capability/service rechecks, wrong-client/audience rejection, refresh replay family revocation, exact callback rejection.');
 }finally{await handler[Symbol.asyncDispose]();}

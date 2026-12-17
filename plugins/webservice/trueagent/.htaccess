@@ -1,3 +1,4 @@
-# OAuth fallback discovery inside the issuer directory.
+# Issuer-relative OAuth metadata discovery fallbacks.
 RewriteEngine On
-RewriteRule ^\.well-known/oauth-authorization-server$ metadata.php [END]
+RewriteRule ^\.well-known/(oauth-authorization-server|openid-configuration)$ metadata.php [END]
+RewriteRule ^\.well-known/oauth-protected-resource(?:/server\.php)?$ metadata.php?resource=1 [END]
