@@ -23,6 +23,20 @@ if (isloggedin() && !isguestuser() && ($dashboard || $calendar || $coursecalenda
         'backlabel'=>$coursecalendar ? get_string('course') : get_string('myhome'),
         'label'=>get_string('calendar','calendar')];
 }
+$coursetabs = [];
+$coursefallback = null;
+if (isloggedin() && !isguestuser() && $PAGE->course->id != SITEID &&
+        ($coursecalendar || in_array($PAGE->pagelayout, ['course','incourse'], true))) {
+    $rewardsview = $script === '/theme/truelearners/rewards.php';
+    $shopview = $rewardsview && optional_param('shop', 0, PARAM_BOOL);
+    foreach (['leaderboard'=>'Leaderboard', 'shop'=>'Shop'] as $key=>$label) {
+        $params = ['course'=>$PAGE->course->id];
+        if ($key === 'shop') $params['shop'] = 1;
+        $coursetabs[] = ['key'=>'tl_course_'.$key, 'label'=>$label,
+            'url'=>(new moodle_url('/theme/truelearners/rewards.php', $params))->out(false),
+            'active'=>$rewardsview && ($key === 'shop' ? $shopview : !$shopview)];
+    }
+}
 $secondary = [];
 $overflow = '';
 if (!$home && $PAGE->has_secondary_navigation()) {
@@ -39,12 +53,31 @@ if (!$home && $PAGE->has_secondary_navigation()) {
         }
         $calendartab = null;
     }
+    foreach ($coursetabs as $tab) {
+        $node = $nav->find($tab['key'], navigation_node::TYPE_CUSTOM);
+        if (!$node) $node = $nav->add($tab['label'], new moodle_url($tab['url']), navigation_node::TYPE_CUSTOM,
+            null, $tab['key']);
+        if ($tab['active']) {
+            $active = $nav->find_active_node();
+            if ($active) $active->make_inactive();
+            $node->make_active();
+        }
+    }
     $secondary = (new \core\navigation\output\more_menu($nav, 'nav-tabs', true,
         $PAGE->has_tablist_secondary_navigation()))->export_for_template($OUTPUT);
     $extra = $nav->get_overflow_menu_data();
     if ($extra) {
         $overflow = $OUTPUT->render($extra);
     }
+}
+if ($coursetabs && !$secondary) {
+    $rewardsview = $script === '/theme/truelearners/rewards.php';
+    $coursefallback = ['tabs'=>array_merge([
+        ['url'=>(new moodle_url('/course/view.php', ['id'=>$PAGE->course->id]))->out(false),
+            'label'=>get_string('course'), 'active'=>!$rewardsview && !$calendar],
+    ], $coursetabs, $calendartab ? [['url'=>$calendartab['url'], 'label'=>$calendartab['label'],
+        'active'=>$calendartab['active']]] : [])];
+    $calendartab = null;
 }
 $blocks = '';
 if (in_array('side-pre', $PAGE->blocks->get_regions(), true) &&
@@ -64,9 +97,8 @@ $data = [
     'brand'=>(new moodle_url('/theme/truelearners/assets/logo.webp'))->out(false),
     'root'=>(new moodle_url('/'))->out(false), 'primary'=>$primary['moremenu'] ?? [],
     'user'=>$primary['user'] ?? [], 'visitor'=>!isloggedin() || isguestuser(),
-    'rewards'=>(new moodle_url('/theme/truelearners/rewards.php'))->out(false),
     'agenturl'=>class_exists(\local_trueagent\ui::class) && \local_trueagent\ui::available(),
-    'calendartab'=>$calendartab,
+    'calendartab'=>$calendartab, 'coursefallback'=>$coursefallback,
     'secondary'=>$secondary, 'overflow'=>$overflow, 'blocks'=>$blocks, 'courseindex'=>$index,
     'activityskip'=>!empty($PAGE->cm) && empty($activity) && empty($PAGE->layout_options['noactivityheader']),
     'activity'=>$activity, 'mail'=>$OUTPUT->tlmail(), 'year'=>date('Y'),

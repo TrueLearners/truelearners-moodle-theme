@@ -1,6 +1,6 @@
 # TrueLearners standalone theme for Moodle 4.5
 
-Version 2026121406 · staging beta · component theme_truelearners
+Version 2026121802 · staging beta · component theme_truelearners
 
 ## Install on a private staging copy first
 
@@ -83,3 +83,9 @@ Tunnel photography is bundled locally under the [Unsplash License](https://unspl
 ## Homepage studio
 
 Use Site administration → Appearance → Themes → TrueLearners homepage studio. Reorder and enable the bundled sections below the course list, choose a palette, and publish. Independent changes by different administrators merge when published. Conflicting edits reload the latest layout. The studio publishes the bundled sections and uses no remote executable component templates.
+
+## Course tabs instead of global rewards links (2026121802)
+
+Leaderboard and Shop now appear in the course secondary navigation next to Moodle's native course tabs and Calendar. Each destination includes the current course ID, and the rewards pages retain course context and their selected tab. The theme no longer appends these links to the floating global navbar. A compact course-only navigation fallback is available when a page has no native secondary navigation. Guest, homepage and dashboard navigation do not receive rewards tabs; existing Navbar Plus custom links and Moodle controls are preserved.
+
+The PHP layout fixture checked scoped URLs, active states, native/fallback course navigation and guest/home/dashboard exclusion. Chrome checked rendered theme fixtures at 375, 768 and 1440 pixels and a 200% equivalent viewport, including keyboard navigation and navbar overflow. These checks used substitute Moodle navigation data, not a full Moodle site or installed Navbar Plus instance. See the repository's course-tabs screenshot for the rendered fixture.

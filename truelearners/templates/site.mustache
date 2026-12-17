@@ -19,6 +19,9 @@
 <div id="page">
     <div class="tl-width">
         {{#secondary}}<div class="secondary-navigation d-print-none">{{> core/moremenu}}</div>{{/secondary}}
+        {{#coursefallback}}<nav class="tl-calendar-tabs tl-course-tabs" aria-label="Course navigation">
+            {{#tabs}}<a href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+        </nav>{{/coursefallback}}
         {{#calendartab}}<nav class="tl-calendar-tabs" aria-label="{{backlabel}}">
             <a href="{{back}}" {{^active}}aria-current="page"{{/active}}>{{backlabel}}</a>
             <a href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}</a>

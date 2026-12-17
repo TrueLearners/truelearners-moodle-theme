@@ -29,7 +29,7 @@ final class design {
         if ($mode !== 'team' && ($s->tlmotion ?? true)) {
             $page->add_body_class('tl-motion');
         }
-        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121800]));
+        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121802]));
         // No module loader or React dependency for scrolling and guest popup resilience.
         $page->requires->js('/theme/truelearners/assets/shell.js');
         if ($mode !== 'team') {

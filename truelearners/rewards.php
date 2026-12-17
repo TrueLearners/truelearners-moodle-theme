@@ -12,14 +12,17 @@ $PAGE->set_context(context_system::instance());
 $courses = enrol_get_my_courses('visible', 'fullname ASC', 0, [], false);
 if ($courseid) {
     require_login($courseid);
+    $PAGE->set_course($COURSE);
+    $PAGE->set_context(context_course::instance($courseid));
+    $PAGE->set_pagelayout('incourse');
     $url->param('course', $courseid);
 }
-$PAGE->set_url($url);
 $PAGE->set_title('Leaderboard');
 $PAGE->set_heading('Leaderboard');
 $rows = [];
 $shop = optional_param('shop', 0, PARAM_BOOL);
 if ($shop) { $url->param('shop', 1); $PAGE->set_heading('Shop'); $PAGE->set_title('Shop'); }
+$PAGE->set_url($url);
 if ($courseid && isset($courses[$courseid]) && $courses[$courseid]->visible) {
     $context = context_course::instance($courseid);
     $group = 0;

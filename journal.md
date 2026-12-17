@@ -39,3 +39,7 @@ Added OpenAI file-input metadata so compatible ChatGPT hosts can pass an attache
 ## MCP OAuth parameter fix 2026121806
 
 Reproduced valid PKCE authorization being rejected because Moodle's alphabetic parameter cleaner removed the digits from S256, and replaced that cleaner with exact raw-input validation. Added the actual Moodle 4.5 parameter enum to the request fixture so the old implementation fails and the corrected login, consent, callback and token exchange pass. Preserved monthly refresh, attachments and installation tools, made missing-code errors return OAuth JSON, and published only the MCP ZIP.
+
+## Theme course rewards tabs 2026121802
+
+Moved Leaderboard and Shop from the floating primary navbar into native course secondary navigation with course-scoped URLs. Kept the course frame and selected tab on rewards pages, with an accessible fallback for layouts without secondary navigation. Checked PHP/layout behavior and responsive rendered fixtures, then added a theme-only packaging workflow and release.

@@ -1,0 +1,24 @@
+name: Theme release
+on:
+  push:
+    branches: [main]
+    paths:
+      - truelearners/version.php
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package and verify theme only
+        run: python3 scripts/package-theme.py
+      - name: Publish only theme ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(find dist -name 'truelearners-theme-*.zip')
+          version=${archive##*theme-}
+          version=${version%.zip}
+          gh release create "theme-$version" "$archive" --target "$GITHUB_SHA" --title "TrueLearners course tabs $version" --notes-file truelearners/RELEASE.md
