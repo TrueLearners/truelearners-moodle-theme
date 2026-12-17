@@ -17,7 +17,8 @@ $reply = static function (array $body, int $status = 200): never {
     echo json_encode($body, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 };
-if (empty($CFG->enablewebservices) || !get_config('webservice_trueagent', 'enabled')) {
+if (empty($CFG->enablewebservices) || !get_config('webservice_trueagent', 'enabled') ||
+        !in_array('trueagent', explode(',', $CFG->webserviceprotocols ?? ''), true)) {
     $reply(['error'=>'Endpoint disabled'], 404);
 }
 if (parse_url($CFG->wwwroot, PHP_URL_SCHEME) !== 'https') {

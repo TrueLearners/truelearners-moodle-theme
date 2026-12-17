@@ -51,6 +51,21 @@ final class search {
                         'kind'=>'Course','text'=>\core_text::substr(strip_tags($course->summary ?? ''),0,1800)];
                 }
             }
+
+            require_once($CFG->libdir.'/enrollib.php');
+            foreach (enrol_get_my_courses('summary', 'sortorder', 12) as $course) {
+                foreach (get_fast_modinfo($course)->get_cms() as $cm) {
+                    if (!$cm->uservisible || !$cm->url || !self::matches($query,$cm->name)) continue;
+                    $text = strip_tags((string)$cm->get_formatted_content());
+                    if ($cm->modname === 'page' && has_capability('mod/page:view',\context_module::instance($cm->id))) {
+                        global $DB;
+                        $text .= ' '.strip_tags((string)$DB->get_field('page','content',['id'=>$cm->instance]));
+                    }
+                    $items[]=['title'=>$cm->name,'url'=>$cm->url->out(false),'kind'=>'Activity',
+                        'text'=>\core_text::substr($text,0,2400)];
+                    if (count($items)>=20) break 2;
+                }
+            }
             if (\core_search\manager::is_global_search_enabled()) {
                 try {
                     foreach (\core_search\manager::instance()->search((object)['q'=>$query],8) ?: [] as $doc) {

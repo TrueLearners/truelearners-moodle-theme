@@ -11,3 +11,7 @@ TrueAgent now uses the first enabled search profile to show an automatic AI over
 ## Six-package deployment
 
 Separated the MCP protocol, Brevo contact synchronization, and homepage studio into installable Moodle plugins. Added a Moodle-login authorization-code flow and a dispatcher for registered external functions, with native account permissions on each call. Search now includes accessible indexed content and course summaries, and hides empty AI overviews.
+
+## Search coverage and MCP discovery notes
+
+Added live activity-name and page-content lookup for enrolled courses when the search index has no matching document. MCP now checks the enabled protocol list as well as its endpoint setting. Added callback and metadata-routing instructions for the browser sign-in flow.
