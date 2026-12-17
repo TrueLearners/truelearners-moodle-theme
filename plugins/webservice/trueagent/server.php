@@ -3,6 +3,8 @@
 define('NO_MOODLE_COOKIES', true);
 define('NO_DEBUG_DISPLAY', true);
 define('WS_SERVER', true);
+// During plugin upgrades only authenticated admin installation status is dispatched.
+define('NO_UPGRADE_CHECK', true);
 require_once(__DIR__.'/../../config.php');
 require_once($CFG->dirroot.'/webservice/lib.php');
 

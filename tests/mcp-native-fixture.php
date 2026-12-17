@@ -55,6 +55,7 @@ $DB = new class {
     }
     public function is_transaction_started() {return false;}
 };
+function moodle_needs_upgrading(){return !empty($_SERVER['HTTP_X_FIXTURE_UPGRADE']);}
 function get_config($a,$b) {return $b==='enabled' && ($_SERVER['HTTP_X_FIXTURE_DISABLED'] ?? '0')!=='1';}
 class moodle_url {function __construct(private $url,private $p=[]){}function out($e=true){return 'https://moodle.invalid'.$this->url.($this->p?'?'.http_build_query($this->p):'');}}
 function getremoteaddr(){return '127.0.0.1';}
@@ -77,6 +78,8 @@ abstract class webservice_base_server {
     }
 }
 require __DIR__.'/webservice/trueagent/classes/local/mcp_server.php';
+require __DIR__.'/webservice/trueagent/classes/local/plugin_install.php';
+function is_siteadmin($user=null){return !empty($_SERVER['HTTP_X_FIXTURE_ADMIN']);}
 class_alias('FixtureOAuth','webservice_trueagent\\local\\oauth');
 class FixtureOAuth {static function access_allowed($token){return true;}static function issuer(){return 'https://moodle.invalid/webservice/trueagent';}static function challenge(){return 'Bearer resource_metadata="https://moodle.invalid/webservice/trueagent/metadata.php?resource=1"';}}
 }

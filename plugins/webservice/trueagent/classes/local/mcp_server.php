@@ -39,6 +39,9 @@ final class mcp_server extends \webservice_base_server {
     }
 
     public function dispatch(string $method, \stdClass $params): array {
+        if (self::upgrading() && $method==='tools/call' && ($params->name??'')!=='trueagent_plugin_status') {
+            return ['error'=>['code'=>-32000,'message'=>'Moodle upgrade is pending or running. Only installation status is available.']];
+        }
         return match ($method) {
             'initialize' => $this->initialize($params),
             'ping' => ['result'=>(object)[]],
@@ -46,6 +49,10 @@ final class mcp_server extends \webservice_base_server {
             'tools/call' => $this->invoke($params),
             default => ['error'=>['code'=>-32601, 'message'=>'Method not found']],
         };
+    }
+
+    private static function upgrading(): bool {
+        return !empty(get_config(null,'upgraderunning')) || moodle_needs_upgrading();
     }
 
     public static function supports(string $version): bool {
@@ -65,6 +72,8 @@ final class mcp_server extends \webservice_base_server {
 
     private function tools(\stdClass $params): array {
         global $DB;
+        if (self::upgrading()) return ['result'=>['tools'=>array_values(array_filter(plugin_install::tools(),
+            static fn($tool)=>$tool['name']==='trueagent_plugin_status'))]];
         $cursor = $params->cursor ?? '0';
         if (!is_string($cursor) || !preg_match('/^\d{1,6}$/D', $cursor)) {
             return self::invalid_parameters();
@@ -74,7 +83,7 @@ final class mcp_server extends \webservice_base_server {
             ['externalserviceid'=>$this->restricted_serviceid], 'functionname ASC', 'id,functionname',
             $offset, self::PAGE_SIZE + 1);
         $names = array_values($rows);
-        $tools = [];
+        $tools = $offset===0 ? plugin_install::tools() : [];
         foreach (array_slice($names, 0, self::PAGE_SIZE) as $row) {
             try {
                 $function = external_api::external_function_info($row->functionname);
@@ -100,6 +109,14 @@ final class mcp_server extends \webservice_base_server {
         $args = $params->arguments ?? (object)[];
         if (!is_string($name) || !preg_match('/^[a-zA-Z0-9_]{1,128}$/D', $name) || !$args instanceof \stdClass) {
             return self::invalid_parameters();
+        }
+        if (str_starts_with($name,'trueagent_plugin_')) {
+            try {
+                $result=plugin_install::call($name,self::moodle_arguments($args));
+                return ['result'=>['content'=>[['type'=>'text','text'=>json_encode($result,JSON_THROW_ON_ERROR)]], 'structuredContent'=>(object)$result]];
+            } catch (\Throwable $exception) {
+                return ['result'=>['isError'=>true,'content'=>[['type'=>'text','text'=>substr(strip_tags($exception->getMessage()),0,500)]]]];
+            }
         }
         if (!$DB->record_exists('external_services_functions',
                 ['externalserviceid'=>$this->restricted_serviceid, 'functionname'=>$name])) {

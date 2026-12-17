@@ -1,18 +1,31 @@
-# MCP 2026121803 · monthly connections and discovery repair
+# MCP 2026121804 · administrator plugin ZIP installation
 
-This release contains **only `webservice-trueagent-2026121803.zip`**. No theme, search, AI, email or builder update is required.
+**Only `webservice-trueagent-2026121804.zip` is attached to this release.** It upgrades the MCP protocol independently of the theme, search, AI provider, mail and builder plugins.
 
-- One-hour access tokens refresh automatically with rotating refresh tokens, for up to **30 days from consent**. Monthly reconnection, rather than hourly login. Existing connections need one new consent to obtain their first refresh token.
-- Every refresh rechecks account status, the current MCP capability, dedicated service membership, expiry, IP restrictions and required service capabilities. Native Moodle checks current permissions on each tool call; no old admin role is preserved.
-- Refresh tokens are client/audience bound, signed and rotated under a connection lock. Reuse of a previous valid refresh token revokes that entire connection and its access tokens. Raw refresh tokens are not stored. Each connection uses one bounded family record rather than a new permanent record per rotation.
-- Public discovery now returns the OAuth challenge even before the transport is enabled. Added issuer-relative discovery fallbacks, standard protected-resource routing, and a single admin **Enable MCP and repair discovery** button which enables the transport/protocol and updates backed-up discovery rules without changing user roles or unrelated host rules.
+## Discovery repair fixed
 
-## Fix the error shown in ChatGPT
+Replaced the nonexistent `make_plugin_directory()` call with Moodle 4.5's `make_writable_directory($CFG->dataroot.'/webservice_trueagent')`. The repair test no longer defines the nonexistent function, so it catches this regression. After upgrading, open `/webservice/trueagent/clients.php` as administrator and retry **Enable MCP and repair discovery**. Manual OAuth clients stays empty; use ChatGPT CIMD or DCR. Monthly rotating refresh tokens are retained.
 
-Read-only live checks found `server.php` returning **404 Endpoint disabled**, and the standard authorization-server discovery URL returning **404**; `metadata.php` and the issuer-relative discovery URL responded. A ZIP cannot activate settings on an installed site without its administrator doing so.
+## Install a plugin through ChatGPT
 
-After upgrading, open **https://truelearners.org/webservice/trueagent/clients.php** as a site administrator and click **Enable MCP and repair discovery**. Check the discovery test link returns JSON. The action enables Moodle web services, the TrueAgent protocol, endpoint and automatic registration; it prepends/updates only the marked root discovery rules and backs up the previous file in moodledata. If root rules are not writable, the hosting provider must install the displayed rule. Synchronize service functions if not already done.
+Five built-in MCP tools are now available to **current site administrators** without synchronizing external functions:
 
-In ChatGPT retry discovery for **https://truelearners.org/webservice/trueagent/server.php**. Select **Client ID Metadata Document (CIMD)**, or **Dynamic Client Registration (DCR)**; **do not use User-Defined OAuth Client** (the selected method in the screenshot). Leave Moodle's Manual OAuth clients empty. No per-person allowlist or client secret is needed. If using manual endpoint discovery, the authorization URL is `https://truelearners.org/webservice/trueagent/authorize.php`, token URL is `https://truelearners.org/webservice/trueagent/token.php`, registration URL is `https://truelearners.org/webservice/trueagent/register.php`, token auth method is `none`, and scope is `moodle`; keep registration automatic.
+1. `trueagent_plugin_upload_start`: filename, exact byte count and SHA-256 of the actual ZIP.
+2. `trueagent_plugin_upload_chunk`: consecutive base64 chunks, up to 192 KiB of decoded bytes each. The returned offset and byte comparison make retries safe.
+3. `trueagent_plugin_validate`: native Moodle component detection and package validator; returns component, version, checksum, validation messages and an exact confirmation phrase.
+4. `trueagent_plugin_install_confirm`: after the administrator explicitly confirms the displayed package in ChatGPT, submit that exact phrase. The server revalidates the package and queues one owner-bound installation task.
+5. `trueagent_plugin_status`: check the result. **Only `installed` means code deployment and the database upgrade completed and Moodle's installed version was verified.** `queued` means cron has not completed it.
 
-PHP 8.3 endpoint fixtures cover refresh rotation, absolute monthly expiry, wrong-client/audience rejection, suspension, capability removal, service removal/expiry, replay revocation and discovery repair with preserved rules. Official MCP SDK checks and browser consent fixtures pass locally. Real Moodle/ChatGPT linking is not verified, and production settings/files were not modified.
+Use a ZIP attachment whose bytes your ChatGPT client can read and base64-encode, or another MCP client capable of sending those chunks. The server does not fetch arbitrary URLs or receive ChatGPT attachments automatically. A client without file-byte access cannot upload a file merely by mentioning its name.
+
+Normal **CLI Moodle cron must run** on the hosting account. No shell execution, Node service, root permissions or extra plugin is needed by this implementation. The task rechecks the approving administrator's current account and deployment permissions, then uses Moodle's native plugin manager, dependency/environment gates and non-core database upgrade functions. Teachers and students cannot list or invoke these tools. Native deployment-disable settings, filesystem permissions, downgrade checks and core-plugin protections remain enforced.
+
+Package limits: 50 MiB compressed, 200 MiB expanded, 10,000 entries, five active uploads and 100 MiB of active declared upload bytes per administrator. Preparation expires after two hours. Queued jobs/status records expire after seven days; normal cron cleans expired uploads. Successful ZIPs are removed after installation. Native archives of replaced plugin code remain under Moodle's own management.
+
+Confirmation authorizes code deployment and database changes. Keep a code/database/moodledata backup first. Missing dependencies or environment failures after deployment produce `upgrade_blocked`, with the native Notifications recovery URL; database failures produce `failed`. Files or database changes may already exist. Do not blindly retry or assume automatic rollback. During an upgrade, MCP dispatch permits status monitoring but blocks other tools. No browser confirmation is required for a successful, explicitly confirmed cron job; recovery or plugin-specific configuration can still require Moodle administration.
+
+## Verification and limits
+
+PHP 8.3 tests passed with **real ZIP bytes and the actual Moodle 4.5 component detector and package validator**, including chunk retries, owner/admin restrictions, unsafe archive paths, altered ZIP rejection, confirmation and queue behavior. The task's deployment/database APIs are substituted in the fixture: normal completion, dependency blocks and loss of administrator privileges are checked, but this is **not a full Moodle installation test**. OAuth/refresh, official MCP SDK, discovery repair and browser consent regressions pass. Production was untouched; a disposable Moodle with normal cron is still needed to verify real deployment, upgrade recovery and host permissions.
+
+For rollback, disable the MCP endpoint/protocol and restore matched code/database backups if necessary. Do not uninstall or install an older version over newer database state. Existing routing backups remain in moodledata/webservice_trueagent.

@@ -27,3 +27,7 @@ Added automatic ChatGPT client metadata and public dynamic registration, elimina
 ## MCP monthly connections 2026121803
 
 Added rotating refresh tokens with a fixed 30-day lifetime, per-refresh account and service checks, and connection revocation on authentic token reuse. Diagnosed the live disabled endpoint and missing discovery route, then added public discovery challenges, issuer-relative fallbacks and an admin repair action which preserves other protocols and host rules. Expanded endpoint tests for refresh binding, current permissions, expiry and discovery repair, and published only the MCP protocol ZIP.
+
+## MCP plugin ZIP installation 2026121804
+
+Fixed discovery backup creation by replacing an API that does not exist in Moodle 4.5, and removed that invented function from the test fixture. Added administrator-only chunked ZIP uploads, native package validation, exact confirmation and a cron installation job which rechecks permissions, deploys through Moodle and verifies the resulting database version. Added real ZIP and upstream-validator tests for integrity, ownership, unsafe paths, approval, dependency blocks and administrator demotion, while preserving monthly OAuth refresh and publishing only the MCP archive.

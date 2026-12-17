@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         try {
             $before=stream_get_contents($stream);
             {
-                $backup=make_plugin_directory('webservice_trueagent').'/htaccess-'.time().'-'.bin2hex(random_bytes(4)).'.bak';
+                $backup=make_writable_directory($CFG->dataroot.'/webservice_trueagent').'/htaccess-'.time().'-'.bin2hex(random_bytes(4)).'.bak';
                 if (file_put_contents($backup,$before)===false) throw new moodle_exception('error','error','','Cannot save routing backup.');
                 $clean=preg_replace('/# BEGIN TrueAgent OAuth discovery\R.*?# END TrueAgent OAuth discovery\R?/s','',$before);
                 $after=oauth::routes()."\n".$clean;

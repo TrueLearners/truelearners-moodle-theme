@@ -14,7 +14,7 @@ namespace core\session {class manager{static function set_user($u){$GLOBALS['USE
 namespace core_external {class util{static function generate_token($a,$b,$userid,$c,$d,$e,$f){$token=bin2hex(random_bytes(32));file_put_contents('/last-token.json',json_encode(['userid'=>$userid,'token'=>$token]));return $token;}}}
 namespace {
 define('MOODLE_INTERNAL',true);define('PARAM_RAW_TRIMMED',1);define('PARAM_URL',2);define('PARAM_ALPHANUM',3);define('PARAM_ALPHAEXT',4);define('PARAM_BOOL',5);define('PARAM_ALPHA',6);define('PARAM_ALPHANUMEXT',7);define('PARAM_TEXT',8);define('MUST_EXIST',1);define('EXTERNAL_TOKEN_PERMANENT',1);
-$CFG=(object)['dirroot'=>'/www','libdir'=>'/www/lib','wwwroot'=>'https://moodle.invalid','webserviceprotocols'=>'rest,soap'];
+$CFG=(object)['dirroot'=>'/www','dataroot'=>'/data','libdir'=>'/www/lib','wwwroot'=>'https://moodle.invalid','webserviceprotocols'=>'rest,soap'];
 $USER=(object)['id'=>(int)($_SERVER['HTTP_X_USER']??0),'firstname'=>'Fixture','lastname'=>'User'];
 class context_system{static function instance(){return new self;}}
 class moodle_exception extends \Exception{} class invalid_parameter_exception extends \Exception{}
@@ -30,7 +30,7 @@ function get_config($p,$k=null){$r=file_exists('/store.json')?json_decode(file_g
 function set_config($k,$v,$p=null){$r=(array)get_config($p);$r[$k]=$v;file_put_contents('/store.json',json_encode($r));}
 function unset_config($k,$p){$r=(array)get_config($p);unset($r[$k]);file_put_contents('/store.json',json_encode($r));}
 function is_https(){return true;}function getremoteaddr(){return '127.0.0.1';}function address_in_subnet($a,$b){return $a===$b;}
-function make_plugin_directory($name){if(!is_dir('/backup'))mkdir('/backup');return '/backup';}
+function make_writable_directory($path){if(!is_dir($path))mkdir($path,0777,true);return $path;}
 function isguestuser(){return empty($GLOBALS['USER']->id);}
 function has_capability($cap,$ctx,$u=null){$state=file_exists('/account.json')?json_decode(file_get_contents('/account.json')):(object)[];return empty($state->denied)&&($u??$GLOBALS['USER'])->id>0;}
 function require_capability($cap,$ctx){if($GLOBALS['USER']->id!==1)throw new moodle_exception('Admin only');}
