@@ -134,6 +134,64 @@
                 if (!active.signal.aborted) answer.hidden = true;
             }
         }
+        const tools = dialog.querySelector('.tl-agent-actions');
+        if (tools) {
+            const prepare = tools.querySelector('[data-action-plan]');
+            const execute = tools.querySelector('[data-action-execute]');
+            const field = tools.querySelector('textarea');
+            const state = tools.querySelector('[data-action-status]');
+            const review = tools.querySelector('[data-action-review]');
+            const install = tools.querySelector('[data-action-install]');
+            let planid = null;
+            const clearPlan = () => { planid = null; review.hidden = true; install.hidden = true; };
+            field.addEventListener('input', clearPlan);
+            async function action(operation, values) {
+                const response = await fetch(tools.dataset.toolsEndpoint, {
+                    method: 'POST',
+                    body: new URLSearchParams({operation, sesskey: tools.dataset.toolsKey, ...values}),
+                });
+                const data = await response.json();
+                if (!response.ok || data.error) throw new Error(data.error || 'The action failed.');
+                return data;
+            }
+            prepare.addEventListener('click', async () => {
+                clearPlan();
+                prepare.disabled = true;
+                field.disabled = true;
+                state.textContent = 'Preparing a reviewable action…';
+                try {
+                    const data = await action('plan', {q: field.value.trim()});
+                    if (data.question) state.textContent = data.question;
+                    else {
+                        planid = data.planid;
+                        tools.querySelector('[data-action-summary]').textContent = data.summary;
+                        tools.querySelector('[data-action-arguments]').textContent =
+                            data.function + '\n' + JSON.stringify(data.arguments, null, 2);
+                        review.hidden = false;
+                        state.textContent = 'Review the function and parameters before confirming.';
+                    }
+                } catch (error) { state.textContent = error.message; }
+                finally { prepare.disabled = false; field.disabled = false; }
+            });
+            execute.addEventListener('click', async () => {
+                if (!planid) return;
+                execute.disabled = true;
+                prepare.disabled = true;
+                field.disabled = true;
+                const id = planid;
+                planid = null;
+                state.textContent = 'Running the confirmed action…';
+                try {
+                    const data = await action('execute', {planid: id});
+                    state.textContent = data.message;
+                    if (data.result !== undefined) tools.querySelector('[data-action-arguments]').textContent =
+                        JSON.stringify(data.result, null, 2);
+                    if (data.url && safeUrl(data.url)) { install.href = safeUrl(data.url); install.hidden = false; }
+                } catch (error) { state.textContent = error.message; }
+                finally { execute.disabled = false; prepare.disabled = false; field.disabled = false; review.hidden = true; }
+            });
+            dialog.addEventListener('close', clearPlan);
+        }
         function place(x, y) {
             const {width, height} = dialog.getBoundingClientRect();
             dialog.style.left = Math.max(4, Math.min(innerWidth - width - 4, x)) + 'px';

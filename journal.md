@@ -15,3 +15,7 @@ Separated the MCP protocol, Brevo contact synchronization, and homepage studio i
 ## Search coverage and MCP discovery notes
 
 Added live activity-name and page-content lookup for enrolled courses when the search index has no matching document. MCP now checks the enabled protocol list as well as its endpoint setting. Added callback and metadata-routing instructions for the browser sign-in flow.
+
+## Search admin tools 2026121802
+
+Added staff action planning with exact function and argument review, current-session Moodle execution, role rechecks and single-use confirmation plans. Added an administrator ZIP upload route into Moodle's native plugin validation and upgrade flow. The release workflow publishes only the search plugin archive.

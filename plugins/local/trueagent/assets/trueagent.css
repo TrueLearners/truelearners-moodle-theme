@@ -39,3 +39,12 @@
 .tl-agent-body [data-agent-answer] {border:1px solid #7eab9066;border-radius:.75rem;background:#f8fffa9c}
 .tl-agent-body [data-agent-answer] h3 {font-size:.95rem;font-weight:740;margin:0 0 .35rem;color:#1a5c4c}
 .tl-agent-keys {background:#f6fff694;border-color:#739b8542}
+
+.tl-agent-actions{padding:.8rem 1rem;border-top:1px solid #91aa9959}
+.tl-agent-actions summary{font-weight:700;cursor:pointer}
+.tl-agent-actions label{display:block;margin-top:.8rem}
+.tl-agent-actions textarea{width:100%;border:1px solid #8eaf9c;border-radius:.6rem;padding:.6rem;background:#ffffffa8;color:inherit}
+.tl-agent-actions button{background:#164d40;color:#fff;border:0;padding:.5rem .75rem;border-radius:.5rem;margin:.5rem 0}
+.tl-agent-actions button:disabled{opacity:.55}
+.tl-agent-actions pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:13rem;overflow:auto;background:#f4faf0;padding:.65rem}
+.tl-agent-actions h3{font-size:1rem}

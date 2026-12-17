@@ -1,0 +1,24 @@
+name: Search plugin release
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugins/local/trueagent/version.php
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package and verify search plugin
+        run: python3 scripts/package-search.py
+      - name: Publish only search ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(find dist -name 'local-trueagent-*.zip')
+          version=${archive##*trueagent-}
+          version=${version%.zip}
+          gh release create "search-$version" "$archive" --target "$GITHUB_SHA" --title "Search plugin $version" --notes-file plugins/local/trueagent/RELEASE.md

@@ -22,6 +22,18 @@
         </div>
         <a data-agent-more hidden>See all Moodle results ↗</a>
     </div>
+    {{#agenttools}}<details class="tl-agent-actions" data-tools-endpoint="{{agentactions}}" data-tools-key="{{agentsesskey}}">
+        <summary>Moodle tools</summary>
+        <label for="tl-action-request">Describe the action</label>
+        <textarea id="tl-action-request" rows="3" maxlength="2000" placeholder="Example: create a course named Algebra Practice in category ID 3"></textarea>
+        <button type="button" data-action-plan>Prepare action</button>
+        <p role="status" data-action-status></p>
+        <section data-action-review hidden>
+            <h3>Review action</h3><p data-action-summary></p><pre data-action-arguments></pre>
+            <button type="button" data-action-execute>Confirm and run</button>
+        </section>
+        <a data-action-install hidden>Upload plugin ZIP</a>
+    </details>{{/agenttools}}
     <footer class="tl-agent-keys"><span><kbd>↑</kbd> <kbd>↓</kbd> Move</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></footer>
 </dialog>
 <template id="tl-agent-launcher"><button type="button" class="tl-agent-toggle" aria-label="Search TrueLearners" aria-haspopup="dialog" aria-controls="tl-agent">

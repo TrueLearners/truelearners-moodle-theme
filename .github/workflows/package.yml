@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - truelearners/version.php
-      - plugins/**/version.php
+      - plugins/ai/**/version.php
+      - plugins/webservice/**/version.php
+      - plugins/local/brevomail/version.php
+      - plugins/local/tlstudio/version.php
       - .github/workflows/package.yml
   workflow_dispatch:
 
