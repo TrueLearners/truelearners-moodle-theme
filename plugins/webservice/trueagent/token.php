@@ -12,7 +12,7 @@ $fail=static function(string $error='invalid_grant'): never {http_response_code(
 if ($_SERVER['REQUEST_METHOD']!=='POST' || !is_https() || !get_config('webservice_trueagent','enabled')) $fail();
 $type=optional_param('grant_type','',PARAM_RAW_TRIMMED);
 if (!in_array($type,['authorization_code','refresh_token'],true)) $fail('unsupported_grant_type');
-$secret=required_param($type==='refresh_token'?'refresh_token':'code',PARAM_RAW_TRIMMED);
+$secret=optional_param($type==='refresh_token'?'refresh_token':'code','',PARAM_RAW_TRIMMED);
 $refreshing=$type==='refresh_token';
 if ($refreshing) {
     if (!preg_match('/^([a-f0-9]{48})\.([a-f0-9]{64})\.([a-f0-9]{64})$/D',$secret,$parts)) $fail();

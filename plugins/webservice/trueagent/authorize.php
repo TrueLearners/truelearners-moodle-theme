@@ -8,7 +8,7 @@ $client=required_param('client_id',PARAM_RAW_TRIMMED);
 $redirect=required_param('redirect_uri',PARAM_RAW_TRIMMED);
 $challenge=required_param('code_challenge',PARAM_RAW_TRIMMED);
 $state=optional_param('state','',PARAM_RAW_TRIMMED);
-$method=optional_param('code_challenge_method','',PARAM_ALPHAEXT);
+$method=optional_param('code_challenge_method','',PARAM_RAW_TRIMMED);
 $resource=optional_param('resource','',PARAM_RAW_TRIMMED);
 $record=oauth::resolve($client,$redirect);
 // Never redirect to an unvalidated client callback, even for an OAuth error.
@@ -16,7 +16,7 @@ if (!$record || strlen($state)>4096) throw new invalid_parameter_exception('Inva
 $respond=static function(array $params) use ($redirect,$state): never {
     redirect(new moodle_url($redirect,$params+['state'=>$state,'iss'=>oauth::issuer()])); exit;
 };
-if (optional_param('response_type','',PARAM_ALPHA)!=='code') $respond(['error'=>'unsupported_response_type']);
+if (optional_param('response_type','',PARAM_RAW_TRIMMED)!=='code') $respond(['error'=>'unsupported_response_type']);
 if ($method!=='S256' || !preg_match('/^[a-zA-Z0-9_-]{43}$/D',$challenge) || $resource!==oauth::resource()) $respond(['error'=>'invalid_request']);
 $scope=optional_param('scope','moodle',PARAM_RAW_TRIMMED);
 if ($scope!=='' && $scope!=='moodle') $respond(['error'=>'invalid_scope']);

@@ -1,25 +1,21 @@
-# MCP 2026121805 · attach a plugin ZIP in ChatGPT
+# MCP 2026121806 · fix OAuth login rejection
 
-This release contains **only `webservice-trueagent-2026121805.zip`**. The previous discovery fix, administrator-only installer, explicit package confirmation and 30-day rotating OAuth refresh tokens are retained.
+This release contains **only `webservice-trueagent-2026121806.zip`**. Existing monthly refresh tokens, ChatGPT ZIP attachments, administrator installation/confirmation tools and discovery repair are retained.
 
-## What changed
+## Root cause and fix
 
-Added `trueagent_plugin_upload_attachment` using OpenAI's documented `_meta["openai/fileParams"]` declaration and the complete file schema (`download_url`, `file_id`, optional `mime_type` and `file_name`). A compatible ChatGPT host supplies the attached file reference. Moodle downloads its bytes, calculates size and SHA-256, and performs the same native package validation as the existing installer. **You do not encode base64, calculate checksums or copy download URLs.**
+The authorization endpoint read `code_challenge_method` with Moodle's `PARAM_ALPHAEXT` cleaner. That cleaner permits letters, underscore and hyphen, **but removes digits**: the valid PKCE method `S256` became `S`, which the endpoint rejected as `invalid_request`. The earlier test fixture returned raw parameter values and failed to reproduce this native Moodle behavior.
 
-After upgrading, refresh/re-scan your ChatGPT app's tools. Attach a Moodle extension plugin ZIP and say: **“Validate this attached Moodle plugin ZIP, show me what it installs, and wait for my confirmation.”** ChatGPT should use the attachment tool, show its component/version/hash and validation results, then ask you to approve. Only the separate confirmed-install tool can queue deployment. Normal Moodle CLI cron performs installation and database upgrades; status must say `installed` before claiming success.
+The method now uses raw-trimmed input followed by an exact `S256` comparison. PKCE is still mandatory; unsupported or altered methods are rejected rather than silently cleaned into valid values. Response type also uses exact input validation. The token endpoint returns an OAuth JSON error for a missing authorization code instead of throwing an unhandled Moodle required-parameter exception.
 
-The direct-attachment flow depends on ChatGPT actually exposing the uploaded file through its file-input extension. This plugin implements that interface; it cannot force an unsupported client/account to supply file access. Never fabricate a file URL or treat `sandbox:/...` as a downloadable attachment. Live ChatGPT attachment transfer is still unverified.
+## After upgrading
 
-## Download safeguards
-
-Only approved HTTPS file-download hosts on port 443 are accepted. Defaults cover OpenAI file CDN subdomains and Azure Blob Storage subdomains; admins can edit **Attachment download hosts** in MCP settings or leave it empty to disable direct downloads. Each request resolves public IPv4 addresses and pins the selected address to prevent DNS rebinding. Credentials in URLs, private/reserved IPs, non-HTTPS schemes and redirects are rejected. TLS verification is enabled, downloads stream to private moodledata with a 50 MiB cap, and failed downloads/validation remove their staging files. No signed download URLs or file IDs are persisted or echoed in results. Outbound HTTPS/DNS and PHP cURL are required; proxy-only or IPv6-only hosting needs a compatible transfer path. Existing machine-managed chunk uploads remain available as a fallback, without requiring the human user to handle encoding.
-
-## Cron on shared hosting
-
-Moodle includes `admin/cli/cron.php`, but that does **not** prove that InterServer schedules it. A hosting installer may have created a cron entry. Check cPanel → Cron Jobs for the correct Moodle CLI command and Moodle → Server → Tasks for recent successful runs before adding another entry. If missing, configure it using the PHP CLI and Moodle paths confirmed by the host. This plugin does not create cPanel cron jobs or modify hosting configuration.
+Finish the Moodle upgrade through Site administration → Notifications. Retry **Connect/Reconnect** for the existing ChatGPT app and authorize using your Moodle account. No new client ID, secret or per-user OAuth entry is needed. Keep **Manual OAuth clients empty**. If ChatGPT saved an incomplete connection, disconnect that account link and reconnect; do not reuse an old callback URL or expired code. There is no need to reinstall the theme/search plugins.
 
 ## Verification
 
-The PHP 8.3 fixture imports a real ZIP through the attachment tool, calculates its checksum on the server and runs Moodle 4.5's actual component detector and package validator. It checks admin restrictions, file schema metadata, public-IP pinning options, private/unknown host rejection, expired/redirect/oversized download cleanup, and that import alone does not queue installation. Network transfers, deployment and database services are simulated. OAuth/refresh, discovery repair, MCP SDK, confirmation and installation-task regression tests also pass. Production was not changed; real ChatGPT transfer and full Moodle installation remain staging checks.
+Added the actual upstream Moodle 4.5 parameter enum to the test fixture and apply its native ALPHAEXT/ALPHANUM/ALPHANUMEXT/ALPHA cleaning to request parameters. The old source fails the regression because it redirects to the OAuth error callback instead of Moodle login. The corrected source passes login return URL, consent, issuer/state callback, authorization-code exchange, PKCE rejection, replay protection, separate account identity, refresh rotation and revocation checks. Missing-code requests return JSON errors. MCP SDK, package attachment/installation fixture, PHP syntax and rendered consent checks pass.
 
-References: [OpenAI file input schema](https://developers.openai.com/plugins/reference#file-apis), [Moodle 4.5 cron](https://docs.moodle.org/405/en/Cron). See README for installation limits and backup/recovery instructions.
+Read-only live probes reached the token endpoint and returned JSON for an intentionally unsupported grant. Some probes without an explicit User-Agent received a Cloudflare 403; no firewall change was made and this is not established as the cause of the reported login error. The real ChatGPT-to-Moodle round trip remains unverified; no production code/configuration was changed.
+
+Rollback: disable the endpoint/protocol if needed, and restore matching code/database backups for a full rollback. Do not uninstall the protocol or downgrade files over newer database state. Do not share callback URLs containing authorization codes, state, access tokens or refresh tokens in support messages.

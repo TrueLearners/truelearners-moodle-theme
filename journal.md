@@ -35,3 +35,7 @@ Fixed discovery backup creation by replacing an API that does not exist in Moodl
 ## MCP ChatGPT attachments 2026121805
 
 Added OpenAI file-input metadata so compatible ChatGPT hosts can pass an attached plugin ZIP directly, with server-side download, checksum calculation and native validation. Preserved the separate administrator confirmation and cron installer, and added approved download hosts, pinned public-IP HTTPS, streaming limits and cleanup without persisting signed links. Expanded fixtures for attachment imports and file-schema scanning, clarified cron setup versus script installation, and published only the MCP ZIP.
+
+## MCP OAuth parameter fix 2026121806
+
+Reproduced valid PKCE authorization being rejected because Moodle's alphabetic parameter cleaner removed the digits from S256, and replaced that cleaner with exact raw-input validation. Added the actual Moodle 4.5 parameter enum to the request fixture so the old implementation fails and the corrected login, consent, callback and token exchange pass. Preserved monthly refresh, attachments and installation tools, made missing-code errors return OAuth JSON, and published only the MCP ZIP.

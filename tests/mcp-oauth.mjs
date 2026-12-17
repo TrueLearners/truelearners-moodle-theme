@@ -8,11 +8,14 @@ for(const d of ['/www','/www/lib','/www/webservice','/www/webservice/trueagent']
 php.writeFile('/www/webservice/lib.php','<?php');
 php.writeFile('/www/lib/filelib.php','<?php');
 php.writeFile('/www/lib/adminlib.php','<?php');
+php.writeFile('/www/native-param.php',fs.readFileSync(root+'/tests/fixtures/moodle405-param.php'));
 php.writeFile('/www/config.php',String.raw`<?php
+namespace core {class deprecation{static function emit_deprecation_if_present($p){}}}
 namespace core\lock {class lock_config {static function get_lock_factory($n){return new self;} function get_lock($n,$t){return new class{function release(){}};}}}
 namespace core\session {class manager{static function set_user($u){$GLOBALS['USER']=$u;}}}
 namespace core_external {class util{static function generate_token($a,$b,$userid,$c,$d,$e,$f){$token=bin2hex(random_bytes(32));file_put_contents('/last-token.json',json_encode(['userid'=>$userid,'token'=>$token]));return $token;}}}
 namespace {
+require '/www/native-param.php';
 define('MOODLE_INTERNAL',true);define('PARAM_RAW_TRIMMED',1);define('PARAM_URL',2);define('PARAM_ALPHANUM',3);define('PARAM_ALPHAEXT',4);define('PARAM_BOOL',5);define('PARAM_ALPHA',6);define('PARAM_ALPHANUMEXT',7);define('PARAM_TEXT',8);define('MUST_EXIST',1);define('EXTERNAL_TOKEN_PERMANENT',1);
 $CFG=(object)['dirroot'=>'/www','dataroot'=>'/data','libdir'=>'/www/lib','wwwroot'=>'https://moodle.invalid','webserviceprotocols'=>'rest,soap'];
 $USER=(object)['id'=>(int)($_SERVER['HTTP_X_USER']??0),'firstname'=>'Fixture','lastname'=>'User'];
@@ -24,7 +27,7 @@ class moodle_url {
  function __toString(){return $this->out(false);}
 }
 function s($x){return htmlspecialchars((string)$x);}
-function optional_param($k,$d,$type){return $_POST[$k]??$_GET[$k]??$d;}
+function optional_param($k,$d,$type){$v=$_POST[$k]??$_GET[$k]??$d;return match($type){PARAM_ALPHAEXT=>\core\param::ALPHAEXT->clean($v),PARAM_ALPHANUMEXT=>\core\param::ALPHANUMEXT->clean($v),PARAM_ALPHA=>\core\param::ALPHA->clean($v),PARAM_ALPHANUM=>\core\param::ALPHANUM->clean($v),default=>$v};}
 function required_param($k,$type){if(!isset($_POST[$k])&&!isset($_GET[$k]))throw new invalid_parameter_exception($k);return optional_param($k,null,$type);}
 function get_config($p,$k=null){$r=file_exists('/store.json')?json_decode(file_get_contents('/store.json'),true):['enabled'=>'1'];return $k===null?(object)$r:($r[$k]??false);}
 function set_config($k,$v,$p=null){$r=(array)get_config($p);$r[$k]=$v;file_put_contents('/store.json',json_encode($r));}
@@ -65,6 +68,7 @@ const request=(file,{query='',user=0,body,method='GET'}={})=>handler.request({ur
 const json=r=>{assert.equal(r.errors,'');return JSON.parse(r.text);};
 const location=r=>{assert.equal(r.httpStatusCode,303,r.text);return new URL(r.headers.location[0]);};
 try {
+ const native=await php.run({code:"<?php require '/www/config.php';echo \\core\\param::ALPHAEXT->clean('S256');"});assert.equal(native.text,'S');
  const meta=json(await request('metadata.php'));
  assert(meta.grant_types_supported.includes('refresh_token'));
  assert.equal(meta.authorization_response_iss_parameter_supported,true);assert.equal(meta.client_id_metadata_document_supported,true);
@@ -82,8 +86,10 @@ try {
  const verifier='v'.repeat(64);const crypto=await import('node:crypto');params.set('code_challenge',crypto.createHash('sha256').update(verifier).digest('base64url'));
  async function consent(user=2,deny=false){return location(await request('authorize.php',{query:'?'+params,user,method:'POST',body:new URLSearchParams({sesskey:'fixture-session',...(deny?{deny:'1'}:{approve:'1'})}).toString()}));}
  const cancelled=await consent(2,true);assert.equal(cancelled.searchParams.get('error'),'access_denied');assert.equal(cancelled.searchParams.get('iss'),meta.issuer);
+ const badMethod=new URLSearchParams(params);badMethod.set('code_challenge_method','S2!56');const rejectedMethod=location(await request('authorize.php',{query:'?'+badMethod,user:2}));assert.equal(rejectedMethod.searchParams.get('error'),'invalid_request');assert.equal(rejectedMethod.searchParams.get('iss'),meta.issuer);
  const approved=await consent();assert.equal(approved.searchParams.get('iss'),meta.issuer);assert.equal(approved.searchParams.get('state'),'return-this-exactly');
  const code=approved.searchParams.get('code');const tokenbody=new URLSearchParams({code,code_verifier:verifier,client_id:params.get('client_id'),redirect_uri:params.get('redirect_uri'),resource,grant_type:'authorization_code'});
+ const missingCode=await request('token.php',{method:'POST',body:'grant_type=authorization_code'});assert.equal(missingCode.httpStatusCode,400);assert.equal(json(missingCode).error,'invalid_grant');
  const token=json(await request('token.php',{method:'POST',body:tokenbody.toString()}));assert(token.access_token);
  assert.equal(JSON.parse(php.readFileAsText('/last-token.json')).userid,2);
  assert.equal(JSON.parse(php.readFileAsText('/member.json')).userid,2);
@@ -126,5 +132,5 @@ try {
  const dcrparams=new URLSearchParams(params);dcrparams.set('client_id',client.client_id);dcrparams.set('redirect_uri',input.redirect_uris[0]);
  const dynamic=await request('authorize.php',{query:'?'+dcrparams,user:3});assert(dynamic.text.includes('Fixture MCP'));
  dcrparams.set('redirect_uri','https://attacker.invalid/callback');const mismatch=await request('authorize.php',{query:'?'+dcrparams,user:3});assert(!mismatch.headers.location);
- console.log('PASS: discovery metadata, automatic ChatGPT CIMD, DCR, HTTPS validation, login return URL, consent/denial issuer, PKCE, one-use codes, per-user tokens, client revocation, admin edit/revoke display, non-admin management denial, discovery repair with preserved host rules, refresh rotation, 30-day absolute expiry, account/capability/service rechecks, wrong-client/audience rejection, refresh replay family revocation, exact callback rejection.');
+ console.log('PASS: actual Moodle parameter cleaning reproduces old S256 corruption; corrected S256 login/consent/callback/code exchange and malformed-grant JSON; discovery metadata, automatic ChatGPT CIMD, DCR, HTTPS validation, login return URL, consent/denial issuer, PKCE, one-use codes, per-user tokens, client revocation, admin edit/revoke display, non-admin management denial, discovery repair with preserved host rules, refresh rotation, 30-day absolute expiry, account/capability/service rechecks, wrong-client/audience rejection, refresh replay family revocation, exact callback rejection.');
 }finally{await handler[Symbol.asyncDispose]();}

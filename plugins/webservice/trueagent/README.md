@@ -72,3 +72,9 @@ Refresh the app's tool catalog after installing this update. Platform attachment
 Download hosts are editable in MCP settings. Defaults allow OpenAI CDN subdomains and Azure Blob Storage subdomains. Empty means disabled. Only direct, TLS-verified HTTPS/public-IPv4 downloads are allowed; DNS is pinned and redirects are not followed. Signed links are not persisted. Direct outbound network access is required because the downloader deliberately bypasses environmental proxies to maintain address pinning. Moodle's existing validation, site-admin checks, explicit confirmation, native installation job and monthly OAuth connections remain unchanged.
 
 Moodle ships its cron script, but whether a shared-hosting installer schedules it is account-specific. Check for an existing cPanel cron entry and recent Moodle task runs; do not assume it exists or add duplicate schedules. The plugin does not configure the hosting account's cron service.
+
+## OAuth parameter-cleaning fix (2026121806)
+
+`code_challenge_method` must not use Moodle's `PARAM_ALPHAEXT`: it strips digits and corrupts `S256`. The endpoint now preserves the raw-trimmed value and requires exact `S256`, while continuing to validate the actual SHA-256 PKCE proof during code exchange. Unsupported methods remain rejected. Missing-code token requests return structured OAuth JSON errors.
+
+The OAuth fixture now loads Moodle 4.5's real `core\param` enum for native parameter cleaning, rather than returning every input unchanged. The old implementation fails that regression; the corrected login/consent/code-exchange flow passes. A full installed-Moodle/ChatGPT account-linking test is still required; local HTTP fixtures do not establish live login success.
