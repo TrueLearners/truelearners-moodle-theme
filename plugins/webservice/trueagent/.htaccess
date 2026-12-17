@@ -1,0 +1,4 @@
+# Needed for OAuth discovery by clients that use RFC 8414 path discovery.
+# Ask the host to enable mod_rewrite if discovery cannot reach these endpoints.
+RewriteEngine On
+RewriteRule ^.well-known/oauth-authorization-server$ metadata.php [L,QSA]

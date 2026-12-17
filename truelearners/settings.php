@@ -28,5 +28,3 @@ if ($ADMIN->fulltree) {
 $ADMIN->add('themes', new admin_externalpage('theme_truelearners_prizes', 'TrueLearners prize catalog',
     new moodle_url('/theme/truelearners/prizes.php'), 'moodle/site:config'));
 
-$ADMIN->add('themes', new admin_externalpage('theme_truelearners_studio', 'TrueLearners homepage studio',
-    new moodle_url('/theme/truelearners/studio.php'), 'moodle/site:config'));

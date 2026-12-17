@@ -14,7 +14,7 @@ final class ui {
     public static function head(\core\hook\output\before_standard_head_html_generation $hook): void {
         if (self::available()) {
             $hook->add_html(\html_writer::empty_tag('link', ['rel'=>'stylesheet',
-                'href'=>new \moodle_url('/local/trueagent/assets/trueagent.css',['v'=>2026121600])]));
+                'href'=>new \moodle_url('/local/trueagent/assets/trueagent.css',['v'=>2026121702])]));
         }
     }
 
@@ -23,15 +23,13 @@ final class ui {
         if (!self::available()) {
             return;
         }
-        $PAGE->requires->js(new \moodle_url('/local/trueagent/assets/trueagent.js',['v'=>2026121600]));
-        $providers = [];
-        foreach (local\search::providers() as $id=>$label) {
-            $providers[] = ['id'=>$id,'label'=>$label];
-        }
+        $PAGE->requires->js(new \moodle_url('/local/trueagent/assets/trueagent.js',['v'=>2026121702]));
+        $PAGE->requires->js(new \moodle_url('/local/trueagent/assets/border-beam-search.js',['v'=>2026121702]));
+        $overview = !empty(local\search::providers());
         $hook->add_html($hook->renderer->render_from_template('local_trueagent/command', [
             'agenturl'=>(new \moodle_url('/local/trueagent/search.php'))->out(false),
-            'agentproviders'=>$providers,'agentai'=>!empty($providers),
-            'agentsesskey'=>$providers ? sesskey() : '',
+            'agentoverview'=>$overview,
+            'agentsesskey'=>$overview ? sesskey() : '',
         ]));
     }
 }

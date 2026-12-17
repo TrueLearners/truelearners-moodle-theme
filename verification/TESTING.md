@@ -89,3 +89,17 @@ Chrome exercised the photographic entrance, course carousel, search open and clo
 PHP 8.3 syntax checks covered 48 files. PHP fixtures tested legacy footer deduplication, icon choice, concurrent homepage edits, twenty AI profiles, and action-specific profile selection. The official MCP SDK contacted the local plugin endpoint, listed a tool, and invoked a simulated course creation. The VM fixture rejected an unrelated Moodle token and unlisted functions. The test used simulated data. Live student submissions, plugin installation on Moodle, and requests to commercial AI providers remain unverified.
 
 Three plugin archives were built and compared with the extracted source files. Old local screenshots and ZIPs were deleted at the user's request. The new review screenshots are in docs and verification.
+
+## Revision 2026121702
+
+A PHP HTTP fixture saved three consecutive profiles for Cloudflare Workers AI, Groq, and OpenRouter. It verified the save redirect, retained all three profiles, and rejected a missing Cloudflare account ID. The fixture modeled Moodle form submission and configuration storage. It did not use real API credentials or reproduce the original failure on the installed site.
+
+Chrome at 375, 768 and 1440 pixels exercised direct search, the automatic overview, the actual Border Beam line preset, Escape focus return, and the course Calendar tab. The direct-only preview had no AI overview control. The automatic overview used sample data. The approved-source and administrator gates remain on the server. No live Moodle or AI requests were made.
+
+21st MCP provided Border Beam Search 21705. The plugin uses its border-beam dependency and line preset. The exact Command Search retrieval was quota-limited and the panel retains the original public Spectrum UI Command Search adaptation. The package includes third-party licenses and a reproducible widget build command. The packaging script checked all three ZIPs against their extracted files.
+
+## Six-package 2026121800
+
+The packaging check built and extracted six independent Moodle archives in a temporary development directory. PHP 8.3 parsed the theme and all plugin PHP files, including OAuth, contact-sync, protocol-dispatch and studio entry points. Browser and protocol fixture evidence from the earlier revisions applies only to the unchanged paths. The new OAuth login, token exchange, protocol registration, Brevo SMTP and cron tasks have not been exercised against an installed Moodle or real provider.
+
+The SMTP apply page changes core Moodle SMTP only when an administrator submits it. Contact export is off by default. No production users, plugins, contacts, email, or credentials were changed. Metadata URL discovery depends on the client and host routing. Plugin installation and arbitrary PHP functions are not provided by the registered external-function dispatcher. The search UI retrieves information and has no autonomous administration agent.

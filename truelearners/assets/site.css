@@ -569,3 +569,7 @@ body.tl-work {background:#fbfaf3}
 .tl-studio-stack button { min-width:2.45rem; }
 .tl-preset-linen { --paper:#f9efdc; }
 .tl-preset-ink .tl-hero { --paper:#e1eee7; }
+
+.tl-calendar-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1rem;border-bottom:1px solid var(--line)}
+.tl-calendar-tabs a{display:block;padding:.6rem .85rem;color:var(--sea);text-decoration:none}
+.tl-calendar-tabs a[aria-current="page"]{box-shadow:inset 0 -3px var(--sea);font-weight:730}

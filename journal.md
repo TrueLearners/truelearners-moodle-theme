@@ -3,3 +3,11 @@
 ## TrueLearners and TrueAgent split
 
 Moved search and the MCP endpoint into a local Moodle plugin, and added a provider plugin with separately configurable model profiles. Fixed the modal visibility rule behind the gray backdrop, bounded quiz and activity icons, and gave Calendar a main navigation link. Added the homepage studio, gray footer, MCP function list, and repeatable ZIP packaging.
+
+## Automatic TrueAgent overview and Calendar tabs
+
+TrueAgent now uses the first enabled search profile to show an automatic AI overview for site administrators. The profile editor uses a Moodle form, validates fields in place, and shows the account ID only for Cloudflare Workers AI. This release includes the actual 21st Border Beam Search package and moves Calendar into Course and Dashboard navigation.
+
+## Six-package deployment
+
+Separated the MCP protocol, Brevo contact synchronization, and homepage studio into installable Moodle plugins. Added a Moodle-login authorization-code flow and a dispatcher for registered external functions, with native account permissions on each call. Search now includes accessible indexed content and course summaries, and hides empty AI overviews.

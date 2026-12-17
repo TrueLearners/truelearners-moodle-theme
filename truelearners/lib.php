@@ -5,14 +5,14 @@ defined('MOODLE_INTERNAL') || die();
 
 function theme_truelearners_page_init(moodle_page $page) {
     foreach (["bootstrap/bootstrap.min.css","fa/css/all.min.css","base.css"] as $file) {
-        $page->requires->css(new moodle_url("/theme/truelearners/assets/" . $file, ["v" => 2026121701]));
+        $page->requires->css(new moodle_url("/theme/truelearners/assets/" . $file, ["v" => 2026121800]));
     }
     $page->requires->js_call_amd("theme_truelearners/ui-lazy", "init");
     $script = $GLOBALS['SCRIPT'] ?? '';
     $layout = $page->pagelayout;
     if ($script === '/login/index.php') {
         $page->add_body_class('tl-signin');
-        $page->requires->css(new moodle_url('/theme/truelearners/assets/login.css', ['v' => 2026121701]));
+        $page->requires->css(new moodle_url('/theme/truelearners/assets/login.css', ['v' => 2026121800]));
         $page->requires->js('/theme/truelearners/assets/login.js');
     }
     if (in_array($layout, ['maintenance','print','embedded','popup','secure','redirect','frametop','login'], true)

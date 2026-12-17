@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/border-beam-search.jsx --bundle --platform=browser --target=es2020 --format=iife --minify --define:process.env.NODE_ENV=\"\\\"production\\\"\" --outfile=assets/border-beam-search.js"
+  },
+  "devDependencies": {
+    "border-beam": "1.4.1",
+    "esbuild": "0.28.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

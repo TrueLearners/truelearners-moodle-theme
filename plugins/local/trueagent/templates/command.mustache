@@ -1,6 +1,6 @@
-<dialog id="tl-agent" aria-labelledby="tl-agent-title" data-endpoint="{{agenturl}}">
+<dialog id="tl-agent" aria-labelledby="tl-agent-title" data-endpoint="{{agenturl}}" {{#agentoverview}}data-overview-key="{{agentsesskey}}"{{/agentoverview}}>
     <header class="tl-agent-head">
-        <h2 id="tl-agent-title">TrueAgent</h2>
+        <h2 id="tl-agent-title">Search</h2>
         <button type="button" data-agent-handle aria-label="Move search window. Use arrow keys." title="Drag to move"><i class="fa fa-arrows-alt" aria-hidden="true"></i></button>
         <button type="button" data-agent-close aria-label="Close search">×</button>
     </header>
@@ -9,22 +9,18 @@
         <div class="tl-agent-input"><i class="fa fa-search" aria-hidden="true"></i>
         <input id="tl-agent-query" type="search" placeholder="Courses, activities, and pages…" maxlength="180" autocomplete="off" autofocus>
         <button type="submit">Search</button>
-        <i class="tl-agent-beam" aria-hidden="true"><span></span></i></div>
-        {{#agentai}}<div class="tl-agent-providers">
-            <label for="tl-agent-provider">AI provider</label><select id="tl-agent-provider">
-                {{#agentproviders}}<option value="{{id}}">{{label}}</option>{{/agentproviders}}
-            </select>
-            <button type="button" data-agent-ai data-key="{{agentsesskey}}">Ask AI</button>
-        </div>{{/agentai}}
+        <div data-agent-beam-root aria-hidden="true"></div></div>
     </form>
     <div class="tl-agent-body">
         <p data-agent-status role="status">Search for a course, activity, or site page.</p>
+        {{#agentoverview}}<section data-agent-answer hidden aria-labelledby="tl-overview-title">
+            <h3 id="tl-overview-title">AI overview</h3><p role="status"></p>
+        </section>{{/agentoverview}}
         <div class="tl-command-results" data-agent-results aria-label="Search results">
             <span data-agent-highlight aria-hidden="true"></span>
             <div data-agent-groups></div>
         </div>
         <a data-agent-more hidden>See all Moodle results ↗</a>
-        <section data-agent-answer hidden aria-label="AI answer"><h3>AI answer</h3><p></p></section>
     </div>
     <footer class="tl-agent-keys"><span><kbd>↑</kbd> <kbd>↓</kbd> Move</span><span><kbd>Enter</kbd> Open</span><span><kbd>Esc</kbd> Close</span></footer>
 </dialog>

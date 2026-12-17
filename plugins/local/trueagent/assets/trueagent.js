@@ -21,8 +21,7 @@
         const more = dialog.querySelector('[data-agent-more]');
         const answer = dialog.querySelector('[data-agent-answer]');
         const handle = dialog.querySelector('[data-agent-handle]');
-        const ai = dialog.querySelector('[data-agent-ai]');
-        let request, answerRequest, timer, drag, moved = false;
+        let request, answerRequest, timer, overviewTimer, drag, moved = false;
         const safeUrl = value => {
             try {
                 const url = new URL(value, location.href);
@@ -76,8 +75,11 @@
             event.preventDefault();
             links[(index + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
         });
-        async function search() {
+        async function search(committed = false) {
             clearTimeout(timer);
+            clearTimeout(overviewTimer);
+            answerRequest?.abort();
+            if (answer) answer.hidden = true;
             request?.abort();
             renderGroups([]);
             more.hidden = true;
@@ -102,36 +104,36 @@
                     more.hidden = false;
                 }
                 status.textContent = data.results.length ? data.results.length + ' results' : 'No matching pages or courses.';
+                if (answer && query.length >= 3) {
+                    if (committed) requestOverview(query);
+                    else overviewTimer = setTimeout(() => requestOverview(query), 850);
+                }
             } catch {
                 if (!active.signal.aborted) status.textContent = 'Search is temporarily unavailable.';
             }
         }
-        ai?.addEventListener('click', async () => {
-            const query = field.value.trim();
-            if (query.length < 2) {
-                field.focus();
-                return;
-            }
-            answerRequest?.abort();
+        async function requestOverview(query) {
+            if (!dialog.open || field.value.trim() !== query) return;
             const active = new AbortController();
             answerRequest = active;
-            ai.disabled = true;
             answer.hidden = false;
             const message = answer.querySelector('p');
             message.textContent = 'Reading approved site sources…';
             try {
                 const response = await fetch(dialog.dataset.endpoint, {
                     method: 'POST', signal: active.signal,
-                    body: new URLSearchParams({q: query, provider: dialog.querySelector('select').value, sesskey: ai.dataset.key}),
+                    body: new URLSearchParams({q: query, overview: '1', sesskey: dialog.dataset.overviewKey}),
                 });
                 const data = await response.json();
-                if (!active.signal.aborted) message.textContent = data.answer || data.error || 'No answer returned.';
+                if (!active.signal.aborted) {
+                    if (response.status === 429) answer.hidden = true;
+                    else if (data.answer?.trim()) message.textContent = data.answer;
+                    else answer.hidden = true;
+                }
             } catch {
-                if (!active.signal.aborted) message.textContent = 'The AI provider could not answer.';
-            } finally {
-                if (answerRequest === active) ai.disabled = false;
+                if (!active.signal.aborted) answer.hidden = true;
             }
-        });
+        }
         function place(x, y) {
             const {width, height} = dialog.getBoundingClientRect();
             dialog.style.left = Math.max(4, Math.min(innerWidth - width - 4, x)) + 'px';
@@ -174,18 +176,26 @@
             }
         });
         dialog.querySelector('[data-agent-close]').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && dialog.open) {
+                event.preventDefault();
+                dialog.close();
+            }
+        });
         dialog.addEventListener('close', () => {
             clearTimeout(timer);
             request?.abort();
             answerRequest?.abort();
-            answer.hidden = true;
+            if (answer) answer.hidden = true;
+            clearTimeout(overviewTimer);
             toggle.focus();
         });
         field.addEventListener('input', () => {
             clearTimeout(timer);
             request?.abort();
             answerRequest?.abort();
-            answer.hidden = true;
+            if (answer) answer.hidden = true;
+            clearTimeout(overviewTimer);
             timer = setTimeout(search, 280);
         });
         field.addEventListener('keydown', event => {
@@ -194,7 +204,7 @@
                 results.querySelector('a').focus();
             }
         });
-        form.addEventListener('submit', event => {event.preventDefault(); search();});
+        form.addEventListener('submit', event => {event.preventDefault(); search(true);});
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
