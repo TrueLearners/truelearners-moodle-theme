@@ -10,8 +10,23 @@ for(const f of ['filelib','adminlib','upgradelib','environmentlib'])php.writeFil
 php.writeFile('/www/admin/tool/installaddon/classes/installer.php',fs.readFileSync(root+'/tests/fixtures/moodle405-installer.php'));
 php.writeFile('/validator.php',fs.readFileSync(root+'/tests/fixtures/moodle405-validator.php'));
 php.writeFile('/plugin-install.php',fs.readFileSync(root+'/plugins/webservice/trueagent/classes/local/plugin_install.php'));
+php.writeFile('/attachment.php',fs.readFileSync(root+'/plugins/webservice/trueagent/classes/local/attachment_upload.php'));
 php.writeFile('/task.php',fs.readFileSync(root+'/plugins/webservice/trueagent/classes/task/install_plugin.php'));
 php.writeFile('/fixture.php',String.raw`<?php
+namespace webservice_trueagent\local {
+function gethostbynamel($host){return str_starts_with($host,'private.')?['127.0.0.1']:['93.184.216.34'];}
+function curl_init($url){return (object)['url'=>$url,'options'=>[],'status'=>200];}
+function curl_setopt_array($c,$opts){$c->options=$opts;file_put_contents('/curl-options.json',json_encode(['resolve'=>$opts[CURLOPT_RESOLVE],'verify'=>$opts[CURLOPT_SSL_VERIFYPEER],'follow'=>$opts[CURLOPT_FOLLOWLOCATION]]));return true;}
+function curl_exec($c){
+ $o=$c->options;$header=$o[CURLOPT_HEADERFUNCTION];$write=$o[CURLOPT_WRITEFUNCTION];
+ if(str_contains($c->url,'expired')){$c->status=403;$header($c,"HTTP/1.1 403 Forbidden\r\n");return false;}
+ if(str_contains($c->url,'redirect')){$c->status=302;$header($c,"HTTP/1.1 302 Found\r\n");return false;}
+ $header($c,"HTTP/1.1 200 OK\r\n");
+ if(str_contains($c->url,'oversized'))return $header($c,"Content-Length: 999999999\r\n")!==0;
+ $bytes=file_get_contents('/attachment-body');return $write($c,$bytes)===strlen($bytes);
+}
+function curl_getinfo($c,$option){return $c->status;}function curl_close($c){}
+}
 namespace core\lock {class lock_config{static function get_lock_factory($s){return new self;}function get_lock($name,$t){return new class{function release(){}};}}}
 namespace core\session {class manager{static function set_user($user){$GLOBALS['USER']=$user;}}}
 namespace core\task {
@@ -51,7 +66,7 @@ class NativeZipPacker{
 }
 function get_file_packer($type){return new NativeZipPacker;}
 $DB=new class{function get_field($t,$f,$where){return file_exists('/database-installed')?file_get_contents('/database-installed'):false;}function get_record($t,$where,...$rest){return (object)['id'=>$where['id']];}};
-require '/validator.php';require '/plugin-install.php';require '/task.php';
+require '/validator.php';require '/plugin-install.php';require '/task.php';require '/attachment.php';
 }
 `);
 async function run(code){const r=await php.run({code:"<?php require '/fixture.php';"+code});assert.equal(r.exitCode,0,r.errors);assert.equal(r.errors,'');return r.text;}
@@ -60,6 +75,17 @@ const makeZip=async(unsafe=false)=>{const str=await run(`$zip=new ZipArchive;$zi
 async function stage(zip){const start=await call('trueagent_plugin_upload_start',{filename:'sample.zip',bytes:zip.length,sha256:crypto.createHash('sha256').update(zip).digest('hex')});assert(start.upload_id,JSON.stringify(start));const args={upload_id:start.upload_id,offset:0,base64:zip.toString('base64')};const sent=await call('trueagent_plugin_upload_chunk',args);assert.equal(sent.received_bytes,zip.length);assert.equal((await call('trueagent_plugin_upload_chunk',args)).received_bytes,zip.length);return start.upload_id;}
 try{
  const zip=await makeZip();
+ php.writeFile('/attachment-body',zip);
+ const file={download_url:'https://files.oaiusercontent.com/fixture.zip?temporary=1',file_id:'file-fixture',file_name:'sample.zip',mime_type:'application/zip'};
+ assert((await call('trueagent_plugin_upload_attachment',{file},2)).error);
+ for(const url of ['http://files.oaiusercontent.com/fixture.zip','https://attacker.invalid/fixture.zip','https://private.oaiusercontent.com/fixture.zip','https://files.oaiusercontent.com:8443/fixture.zip','https://files.oaiusercontent.com/redirect','https://files.oaiusercontent.com/expired','https://files.oaiusercontent.com/oversized']){
+  const before=await run("echo count(glob('/data/webservice_trueagent/uploads/*.json')?:[]);");
+  const rejected=await call('trueagent_plugin_upload_attachment',{file:{...file,download_url:url}});assert(rejected.error,url+': '+JSON.stringify(rejected));assert.equal(await run("echo count(glob('/data/webservice_trueagent/uploads/*.json')?:[]);"),before);
+ }
+ const attached=await call('trueagent_plugin_upload_attachment',{file});assert.equal(attached.status,'validated',JSON.stringify(attached));assert.equal(attached.sha256,crypto.createHash('sha256').update(zip).digest('hex'));assert(attached.confirmation);assert(!php.fileExists('/queued.json'));
+ const options=JSON.parse(php.readFileAsText('/curl-options.json'));assert.equal(options.verify,true);assert.equal(options.follow,false);assert.deepEqual(options.resolve,['files.oaiusercontent.com:443:93.184.216.34']);
+ assert(!php.readFileAsText('/data/webservice_trueagent/uploads/'+attached.upload_id+'.json').includes('temporary=1'));
+
  assert((await call('trueagent_plugin_upload_start',{filename:'sample.zip',bytes:zip.length,sha256:'a'.repeat(64)},2)).error);
  const id=await stage(zip);
  assert((await call('trueagent_plugin_status',{upload_id:id},2)).error);
@@ -70,11 +96,12 @@ try{
  const task=await run(`$task=new \\webservice_trueagent\\task\\install_plugin;$task->set_custom_data((object)['uploadid'=>'${id}']);$task->set_userid(1);$task->execute();echo json_encode(\\webservice_trueagent\\local\\plugin_install::public_status(\\webservice_trueagent\\local\\plugin_install::read('${id}')));`);
  assert.equal(JSON.parse(task).status,'installed',task);assert(php.fileExists('/native-deployed'));assert(php.fileExists('/database-installed'));
  const tampered=await stage(zip);const pre=await call('trueagent_plugin_validate',{upload_id:tampered});php.writeFile('/data/webservice_trueagent/uploads/'+tampered+'.zip','tampered');assert((await call('trueagent_plugin_install_confirm',{upload_id:tampered,confirmation:pre.confirmation})).error);
+ await run(`$r=\\webservice_trueagent\\local\\plugin_install::read('${attached.upload_id}');$r->expires=1;\\webservice_trueagent\\local\\plugin_install::save($r);`);
  const unsafe=await stage(await makeZip(true));assert((await call('trueagent_plugin_validate',{upload_id:unsafe})).error);
  const demotedId=await stage(zip);const approved=await call('trueagent_plugin_validate',{upload_id:demotedId});await call('trueagent_plugin_install_confirm',{upload_id:demotedId,confirmation:approved.confirmation});php.writeFile('/demoted','1');
  const denied=await run(`$task=new \\webservice_trueagent\\task\\install_plugin;$task->set_custom_data((object)['uploadid'=>'${demotedId}']);$task->set_userid(1);$task->execute();echo \\webservice_trueagent\\local\\plugin_install::read('${demotedId}')->state;`);assert.equal(denied,'failed');
  await run("unlink('/demoted');");
  const blockedId=await stage(zip);const blocking=await call('trueagent_plugin_validate',{upload_id:blockedId});await call('trueagent_plugin_install_confirm',{upload_id:blockedId,confirmation:blocking.confirmation});php.writeFile('/bad-dependency','1');
  const blocked=await run(`$task=new \\webservice_trueagent\\task\\install_plugin;$task->set_custom_data((object)['uploadid'=>'${blockedId}']);$task->set_userid(1);$task->execute();echo \\webservice_trueagent\\local\\plugin_install::read('${blockedId}')->state;`);assert.equal(blocked,'upgrade_blocked');
- console.log('PASS: real ZIP chunks/checksum and retries, owner/admin restrictions, actual Moodle 4.5 ZIP component detection and native validator, unsafe-path rejection, exact confirmation, queued job, mocked native deployment/database upgrade completion, actor demotion recheck.');
+ console.log('PASS: ChatGPT attachment import without client base64/hash, public pinned HTTPS and host allowlist checks, expired/redirect/oversize rejection and cleanup, real ZIP chunks/checksum and retries, owner/admin restrictions, actual Moodle 4.5 ZIP component detection and native validator, unsafe-path rejection, exact confirmation, queued job, mocked native deployment/database upgrade completion, actor demotion recheck.');
 }finally{php.exit();}

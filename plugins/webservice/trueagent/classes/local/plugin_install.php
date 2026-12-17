@@ -14,6 +14,9 @@ final class plugin_install {
         if (!is_siteadmin($USER)) return [];
         $id=['type'=>'string','pattern'=>'^[a-f0-9]{48}$'];
         $definitions=[
+            'upload_attachment'=>['Preferred ChatGPT upload: use the plugin ZIP attached by the administrator. ChatGPT supplies the file reference automatically. The server downloads it, computes its checksum and runs Moodle validation. Do not ask the user for base64, a SHA-256 or a URL. Never invent file IDs or download URLs. Return the validation summary and ask for explicit confirmation before install_confirm; attaching a ZIP alone does not authorize installation.',[
+                'file'=>['type'=>'object','properties'=>['download_url'=>['type'=>'string'],'file_id'=>['type'=>'string'],'mime_type'=>['type'=>'string'],'file_name'=>['type'=>'string']],
+                    'required'=>['download_url','file_id'],'additionalProperties'=>false]]],
             'upload_start'=>['Start an administrator-owned plugin ZIP upload. Send real ZIP bytes as base64 chunks using upload_chunk. No installation happens yet.',[
                 'filename'=>['type'=>'string'],'bytes'=>['type'=>'integer','minimum'=>1,'maximum'=>self::LIMIT],
                 'sha256'=>['type'=>'string','pattern'=>'^[a-f0-9]{64}$']]],
@@ -35,6 +38,10 @@ final class plugin_install {
                     'idempotentHint'=>in_array($suffix,['status','upload_chunk','validate','install_confirm'],true),'openWorldHint'=>false],
                 'securitySchemes'=>[['type'=>'oauth2','scopes'=>['moodle']]]];
         }
+        foreach ($out as &$tool) {
+            if ($tool['name']==='trueagent_plugin_upload_attachment') $tool['_meta']=['openai/fileParams'=>['file']];
+        }
+        unset($tool);
         return $out;
     }
     public static function directory(): string {
@@ -61,6 +68,10 @@ final class plugin_install {
         if (!(is_siteadmin($USER) && ($name==='trueagent_plugin_status' || self::allowed()))) throw new \invalid_parameter_exception('Plugin installation requires a current site administrator and enabled native plugin deployment.');
         require_capability('moodle/site:config',\context_system::instance());
         require_once($CFG->dirroot.'/admin/tool/installaddon/classes/installer.php');
+        if ($name==='trueagent_plugin_upload_attachment') {
+            if (!is_array($args['file']??null)) throw new \invalid_parameter_exception('Attach the ZIP in ChatGPT and use its file input.');
+            return attachment_upload::import($args['file']);
+        }
         if ($name==='trueagent_plugin_upload_start') {
             if (!is_string($args['filename']??null) || strlen($args['filename'])>160 ||
                     !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._ -]*\.zip$/iD',$args['filename']) ||

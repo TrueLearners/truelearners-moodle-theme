@@ -1,31 +1,25 @@
-# MCP 2026121804 · administrator plugin ZIP installation
+# MCP 2026121805 · attach a plugin ZIP in ChatGPT
 
-**Only `webservice-trueagent-2026121804.zip` is attached to this release.** It upgrades the MCP protocol independently of the theme, search, AI provider, mail and builder plugins.
+This release contains **only `webservice-trueagent-2026121805.zip`**. The previous discovery fix, administrator-only installer, explicit package confirmation and 30-day rotating OAuth refresh tokens are retained.
 
-## Discovery repair fixed
+## What changed
 
-Replaced the nonexistent `make_plugin_directory()` call with Moodle 4.5's `make_writable_directory($CFG->dataroot.'/webservice_trueagent')`. The repair test no longer defines the nonexistent function, so it catches this regression. After upgrading, open `/webservice/trueagent/clients.php` as administrator and retry **Enable MCP and repair discovery**. Manual OAuth clients stays empty; use ChatGPT CIMD or DCR. Monthly rotating refresh tokens are retained.
+Added `trueagent_plugin_upload_attachment` using OpenAI's documented `_meta["openai/fileParams"]` declaration and the complete file schema (`download_url`, `file_id`, optional `mime_type` and `file_name`). A compatible ChatGPT host supplies the attached file reference. Moodle downloads its bytes, calculates size and SHA-256, and performs the same native package validation as the existing installer. **You do not encode base64, calculate checksums or copy download URLs.**
 
-## Install a plugin through ChatGPT
+After upgrading, refresh/re-scan your ChatGPT app's tools. Attach a Moodle extension plugin ZIP and say: **“Validate this attached Moodle plugin ZIP, show me what it installs, and wait for my confirmation.”** ChatGPT should use the attachment tool, show its component/version/hash and validation results, then ask you to approve. Only the separate confirmed-install tool can queue deployment. Normal Moodle CLI cron performs installation and database upgrades; status must say `installed` before claiming success.
 
-Five built-in MCP tools are now available to **current site administrators** without synchronizing external functions:
+The direct-attachment flow depends on ChatGPT actually exposing the uploaded file through its file-input extension. This plugin implements that interface; it cannot force an unsupported client/account to supply file access. Never fabricate a file URL or treat `sandbox:/...` as a downloadable attachment. Live ChatGPT attachment transfer is still unverified.
 
-1. `trueagent_plugin_upload_start`: filename, exact byte count and SHA-256 of the actual ZIP.
-2. `trueagent_plugin_upload_chunk`: consecutive base64 chunks, up to 192 KiB of decoded bytes each. The returned offset and byte comparison make retries safe.
-3. `trueagent_plugin_validate`: native Moodle component detection and package validator; returns component, version, checksum, validation messages and an exact confirmation phrase.
-4. `trueagent_plugin_install_confirm`: after the administrator explicitly confirms the displayed package in ChatGPT, submit that exact phrase. The server revalidates the package and queues one owner-bound installation task.
-5. `trueagent_plugin_status`: check the result. **Only `installed` means code deployment and the database upgrade completed and Moodle's installed version was verified.** `queued` means cron has not completed it.
+## Download safeguards
 
-Use a ZIP attachment whose bytes your ChatGPT client can read and base64-encode, or another MCP client capable of sending those chunks. The server does not fetch arbitrary URLs or receive ChatGPT attachments automatically. A client without file-byte access cannot upload a file merely by mentioning its name.
+Only approved HTTPS file-download hosts on port 443 are accepted. Defaults cover OpenAI file CDN subdomains and Azure Blob Storage subdomains; admins can edit **Attachment download hosts** in MCP settings or leave it empty to disable direct downloads. Each request resolves public IPv4 addresses and pins the selected address to prevent DNS rebinding. Credentials in URLs, private/reserved IPs, non-HTTPS schemes and redirects are rejected. TLS verification is enabled, downloads stream to private moodledata with a 50 MiB cap, and failed downloads/validation remove their staging files. No signed download URLs or file IDs are persisted or echoed in results. Outbound HTTPS/DNS and PHP cURL are required; proxy-only or IPv6-only hosting needs a compatible transfer path. Existing machine-managed chunk uploads remain available as a fallback, without requiring the human user to handle encoding.
 
-Normal **CLI Moodle cron must run** on the hosting account. No shell execution, Node service, root permissions or extra plugin is needed by this implementation. The task rechecks the approving administrator's current account and deployment permissions, then uses Moodle's native plugin manager, dependency/environment gates and non-core database upgrade functions. Teachers and students cannot list or invoke these tools. Native deployment-disable settings, filesystem permissions, downgrade checks and core-plugin protections remain enforced.
+## Cron on shared hosting
 
-Package limits: 50 MiB compressed, 200 MiB expanded, 10,000 entries, five active uploads and 100 MiB of active declared upload bytes per administrator. Preparation expires after two hours. Queued jobs/status records expire after seven days; normal cron cleans expired uploads. Successful ZIPs are removed after installation. Native archives of replaced plugin code remain under Moodle's own management.
+Moodle includes `admin/cli/cron.php`, but that does **not** prove that InterServer schedules it. A hosting installer may have created a cron entry. Check cPanel → Cron Jobs for the correct Moodle CLI command and Moodle → Server → Tasks for recent successful runs before adding another entry. If missing, configure it using the PHP CLI and Moodle paths confirmed by the host. This plugin does not create cPanel cron jobs or modify hosting configuration.
 
-Confirmation authorizes code deployment and database changes. Keep a code/database/moodledata backup first. Missing dependencies or environment failures after deployment produce `upgrade_blocked`, with the native Notifications recovery URL; database failures produce `failed`. Files or database changes may already exist. Do not blindly retry or assume automatic rollback. During an upgrade, MCP dispatch permits status monitoring but blocks other tools. No browser confirmation is required for a successful, explicitly confirmed cron job; recovery or plugin-specific configuration can still require Moodle administration.
+## Verification
 
-## Verification and limits
+The PHP 8.3 fixture imports a real ZIP through the attachment tool, calculates its checksum on the server and runs Moodle 4.5's actual component detector and package validator. It checks admin restrictions, file schema metadata, public-IP pinning options, private/unknown host rejection, expired/redirect/oversized download cleanup, and that import alone does not queue installation. Network transfers, deployment and database services are simulated. OAuth/refresh, discovery repair, MCP SDK, confirmation and installation-task regression tests also pass. Production was not changed; real ChatGPT transfer and full Moodle installation remain staging checks.
 
-PHP 8.3 tests passed with **real ZIP bytes and the actual Moodle 4.5 component detector and package validator**, including chunk retries, owner/admin restrictions, unsafe archive paths, altered ZIP rejection, confirmation and queue behavior. The task's deployment/database APIs are substituted in the fixture: normal completion, dependency blocks and loss of administrator privileges are checked, but this is **not a full Moodle installation test**. OAuth/refresh, official MCP SDK, discovery repair and browser consent regressions pass. Production was untouched; a disposable Moodle with normal cron is still needed to verify real deployment, upgrade recovery and host permissions.
-
-For rollback, disable the MCP endpoint/protocol and restore matched code/database backups if necessary. Do not uninstall or install an older version over newer database state. Existing routing backups remain in moodledata/webservice_trueagent.
+References: [OpenAI file input schema](https://developers.openai.com/plugins/reference#file-apis), [Moodle 4.5 cron](https://docs.moodle.org/405/en/Cron). See README for installation limits and backup/recovery instructions.

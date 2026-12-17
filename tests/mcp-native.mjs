@@ -28,6 +28,7 @@ try {
  assert.equal((await json('ping',{},{},'POST',false,'{')).error.code,-32700);
  assert.equal((await json('tools/call',{name:'trueagent_plugin_upload_start',arguments:{}})).result.isError,true);
  const administrator=await json('tools/list',{},{'X-Fixture-Admin':'1'});assert(administrator.result.tools.some(t=>t.name==='trueagent_plugin_install_confirm'));
+ const attachmentTool=administrator.result.tools.find(t=>t.name==='trueagent_plugin_upload_attachment');assert.deepEqual(attachmentTool._meta['openai/fileParams'],['file']);assert.deepEqual(Object.keys(attachmentTool.inputSchema.properties.file.properties).sort(),['download_url','file_id','file_name','mime_type']);assert.deepEqual(attachmentTool.inputSchema.properties.file.required,['download_url','file_id']);
  const upgrading=await json('tools/list',{},{'X-Fixture-Admin':'1','X-Fixture-Upgrade':'1'});assert.deepEqual(upgrading.result.tools.map(t=>t.name),['trueagent_plugin_status']);
  assert.equal((await json('tools/call',{name:'core_course_create_courses',arguments:{}},{'X-Fixture-Upgrade':'1'})).error.code,-32000);
  const {tools}= (await json('tools/list')).result;

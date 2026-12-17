@@ -31,3 +31,7 @@ Added rotating refresh tokens with a fixed 30-day lifetime, per-refresh account 
 ## MCP plugin ZIP installation 2026121804
 
 Fixed discovery backup creation by replacing an API that does not exist in Moodle 4.5, and removed that invented function from the test fixture. Added administrator-only chunked ZIP uploads, native package validation, exact confirmation and a cron installation job which rechecks permissions, deploys through Moodle and verifies the resulting database version. Added real ZIP and upstream-validator tests for integrity, ownership, unsafe paths, approval, dependency blocks and administrator demotion, while preserving monthly OAuth refresh and publishing only the MCP archive.
+
+## MCP ChatGPT attachments 2026121805
+
+Added OpenAI file-input metadata so compatible ChatGPT hosts can pass an attached plugin ZIP directly, with server-side download, checksum calculation and native validation. Preserved the separate administrator confirmation and cron installer, and added approved download hosts, pinned public-IP HTTPS, streaming limits and cleanup without persisting signed links. Expanded fixtures for attachment imports and file-schema scanning, clarified cron setup versus script installation, and published only the MCP ZIP.
