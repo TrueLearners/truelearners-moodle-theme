@@ -1,0 +1,25 @@
+{{! Only escaped text, links and headings are accepted by this editor. }}
+{{#entry}}
+<article class="tl-story">
+    <h1>{{title}}</h1>
+    {{#blocks}}
+    <section data-tl-reveal>
+        {{#heading}}<h2>{{heading}}</h2>{{/heading}}
+        <p>{{text}}</p>
+        {{#link}}<a class="tl-button" href="{{link}}">{{label}} ↗</a>{{/link}}
+    </section>
+    {{/blocks}}
+</article>
+{{/entry}}
+{{^entry}}
+<section class="tl-lost">
+    <div><strong>404</strong><h1>This page flew away.</h1>
+    <p>Check the link or head back home.</p>
+    <div class="tl-actions"><a class="tl-button" href="{{root}}">Back home</a><a class="tl-text" href="{{catalogue}}">Explore courses</a></div></div>
+    <svg viewBox="0 0 400 300" width="400" aria-hidden="true">
+      <circle cx="318" cy="60" r="42" fill="#ff9931"/>
+      <path d="M5 246Q142 100 104 220T195 167" stroke="#00645d" fill="none" stroke-width="3" stroke-dasharray="7 7"/>
+      <g class="tl-plane"><path d="M35 85L328 46L163 237L151 148Z" fill="#ffd958"/><path d="M151 148L328 46L161 192Z" fill="#a95810"/><path d="M161 192L328 46L217 217Z" fill="#ffad2b"/></g>
+    </svg>
+</section>
+{{/entry}}

@@ -1,0 +1,48 @@
+<div data-tl-tunnel data-reading="{{tunnelassets}}/reading-room.webp" data-greenhouse="{{tunnelassets}}/conservatory.webp" data-stars="{{tunnelassets}}/observatory.webp"></div>
+<div id="tl-reading-progress" aria-hidden="true"><span></span></div>
+<div class="tl-cover-run" id="tl-book-cover" tabindex="-1">
+    <header class="tl-cover" aria-labelledby="tl-masthead">
+        <p class="tl-cover-kicker">Free Tutoring for All</p>
+        <h1 id="tl-masthead"><span>True</span><i>Learners</i></h1>
+        <div class="tl-cover-rule" aria-hidden="true"></div>
+    <div class="tl-art" aria-hidden="true">
+        <div class="tl-book-paper"></div>
+        <svg class="tl-pencil-marks" viewBox="0 0 600 510" fill="none">
+            <path d="m74 117-15-12m25 2-6-19m-17 45-18-3" stroke="#bd5034" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <img class="tl-book" src="{{book}}" fetchpriority="high" width="1160" height="918" alt="">
+    </div>
+        <a class="tl-cover-next tl-ink-link" href="#tl-title">
+  <span class="top-key"></span>
+  <span class="text">Turn the page ↓</span>
+  <span class="bottom-key-1"></span>
+  <span class="bottom-key-2"></span>
+</a>
+    </header>
+</div>
+<section class="tl-hero" aria-labelledby="tl-title">
+    <div class="tl-copy">
+        <h2 id="tl-title" tabindex="-1">{{firstline}}<br><em>{{secondline}}<svg viewBox="0 0 435 19" preserveAspectRatio="none" aria-hidden="true"><path d="M5 15Q195 -3 427 11Q349 8 225 17" fill="none" stroke="#ffbb23" stroke-linecap="round" stroke-width="7"/></svg></em></h2>
+        <p class="tl-pitch">{{pitch}}</p>
+        <div class="tl-actions">
+            <a class="tl-button" href="{{coursesurl}}" data-tl-explore>Explore courses <span aria-hidden="true">↓</span></a>
+            {{#teamurl}}<a class="tl-text" href="{{teamurl}}">Meet our tutors ↗</a>{{/teamurl}}
+        </div>
+    </div>
+    <svg class="tl-flight" viewBox="0 0 340 94" fill="none" aria-hidden="true">
+        <path class="tl-flight-path" d="M327 13C285 12 270 65 217 53S206 8 211 34S146 94 37 62" stroke="currentColor" stroke-dasharray="3 5" stroke-linecap="round"/>
+        <g class="tl-flight-plane" transform="translate(327 13) rotate(175)">
+            <path d="M-11 -7 13 0-10 8-6 1Z" fill="#ffdc64" stroke="currentColor" stroke-linejoin="round"/>
+            <path d="m-6 1 19-1" stroke="currentColor"/>
+        </g>
+    </svg>
+    <a class="tl-down" href="#tl-start" aria-label="Scroll to explore">↓</a>
+</section>
+<div id="tl-start"></div>
+{{#totals}}
+<div class="tl-totals" data-tl-reveal>
+    <div><strong data-tl-count>{{users}}</strong> Active users</div>
+    <div><strong data-tl-count>{{courses}}</strong> Courses</div>
+    <div><strong>100%</strong> Free</div>
+</div>
+{{/totals}}

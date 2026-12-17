@@ -1,0 +1,57 @@
+{{> theme_truelearners/head}}
+<nav class="navbar fixed-top navbar-expand tl-bar" aria-label="TrueLearners">
+    <a class="navbar-brand" href="{{root}}" aria-label="TrueLearners home"><img class="logo" width="52" height="52" src="{{brand}}" alt="TrueLearners"></a>
+    <button class="tl-toggle" type="button" aria-label="Menu" aria-controls="tl-nav" aria-expanded="false"><span></span><span></span></button>
+    <div id="tl-nav" class="primary-navigation">
+        {{#primary}}{{> theme_truelearners/primary}}{{/primary}}
+        <ul class="navbar-nav tl-context">{{{output.page_heading_menu}}}</ul>
+        <div class="tl-utilities">{{{output.search_box}}}{{#visitor}}{{{output.lang_menu}}}{{/visitor}}</div>
+    </div>
+    <div id="usernavigation" class="navbar-nav">
+        <div class="navbarcallbacks">{{{output.tlcallbacks}}}</div>
+        {{#mail}}<a href="{{mail}}" class="tl-signup" data-tl-mail aria-haspopup="dialog">Mailing List <span aria-hidden="true">↗</span></a>{{/mail}}
+        {{{output.navbar_plugin_output}}}
+        {{#agenturl}}<button type="button" class="tl-agent-toggle" aria-label="Search TrueLearners" aria-haspopup="dialog" aria-controls="tl-agent"><i class="fa fa-search" aria-hidden="true"></i></button>{{/agenturl}}
+        <div data-region="usermenu" class="usermenu-container">{{#user}}{{> core/user_menu}}{{/user}}</div>
+        <div class="tl-edit">{{{output.edit_switch}}}</div>
+    </div>
+</nav>
+<div id="page">
+    <div class="tl-width">
+        {{#secondary}}<div class="secondary-navigation d-print-none">{{> core/moremenu}}</div>{{/secondary}}
+        {{{overflow}}}
+        {{^home}}{{^custom}}{{{output.full_header}}}{{/custom}}{{/home}}
+        {{#home}}{{> theme_truelearners/home}}{{/home}}
+        <div id="page-content" class="tl-layout {{#blocks}}tl-with-blocks{{/blocks}} {{#courseindex}}tl-with-index{{/courseindex}}">
+            {{#courseindex}}<aside class="tl-contents"><details open><summary>Course index</summary>{{> core_courseformat/local/courseindex/drawer}}</details></aside>{{/courseindex}}
+            <div id="region-main-box"><div id="region-main">
+                {{#activityskip}}<span id="maincontent" tabindex="-1"></span>{{/activityskip}}
+                {{#activity}}{{> core/activity_header}}{{/activity}}
+                {{#courseview}}{{{output.course_content_header}}}{{/courseview}}
+                {{#coursemap}}{{> theme_truelearners/coursemap}}{{/coursemap}}
+                {{{output.main_content}}}
+                {{#courseview}}{{{output.course_content_footer}}}{{/courseview}}
+            </div></div>
+            {{#blocks}}<div class="tl-aside">{{{blocks}}}</div>{{/blocks}}
+        </div>
+        {{#home}}{{> theme_truelearners/after}}{{/home}}
+        {{{output.course_footer}}}
+    </div>
+    {{{output.standard_after_main_region_html}}}
+    <footer id="page-footer">
+        <div class="tl-width tl-foot">
+            <div><a href="{{root}}" class="tl-word">TrueLearners</a>
+                {{#home}}{{#links}}<a href="{{url}}">{{title}}</a>{{/links}}{{/home}}
+                {{{output.supportemail}}}{{{output.page_doc_link}}}{{{output.services_support_link}}}
+                {{#output.has_communication_links}}{{{output.communication_link}}}{{/output.has_communication_links}}
+            </div>
+            {{{output.tlfooter}}}
+            <div>{{{output.login_info}}}{{{output.standard_footer_html}}}
+                <div class="tool_usertours-resettourcontainer"></div>
+            </div>
+        </div>
+        {{{output.debug_footer_html}}}
+    </footer>
+</div></div>
+{{{output.standard_end_of_body_html}}}
+</body></html>

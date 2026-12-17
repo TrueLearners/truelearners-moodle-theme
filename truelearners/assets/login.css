@@ -1,0 +1,20 @@
+@font-face{font-family:TLText;src:url(body.woff) format("woff");font-weight:100 1000;font-display:swap}
+@font-face{font-family:TLTitle;src:url(display.woff) format("woff");font-weight:600;font-style:italic;font-display:swap}
+body.tl-signin {color:#153f36;background:#faf5e8;font:450 1rem/1.5 TLText,system-ui,sans-serif}
+.tl-signin #page-content {max-width:70rem;margin:clamp(1rem,5vw,5rem) auto;padding:0 1rem}
+.tl-signin #region-main {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(2rem,5vw,6rem);background:#fffdf6;border:1px solid #d6d6c7;border-radius:1rem;box-shadow:0 16px 55px #594d2b12;padding:clamp(1.5rem,4vw,4rem);max-width:none;margin:0}
+.tl-signin #region-main::before {content:"";display:block;min-height:28rem;height:100%;background:#f5d168 url(book.webp) center / contain no-repeat;border-radius:.45rem}
+.tl-signin #region-main>[role=main] {min-width:0}
+.tl-signin .login-logo {display:flex;align-items:center;gap:.8rem;margin:0 0 1.4rem}
+.tl-signin .login-logo img {width:3.4rem;height:3.4rem;object-fit:contain;border-radius:.6rem}
+.tl-signin .login-logo h1.sr-only {position:static;width:auto;height:auto;clip:auto;margin:0;overflow:visible;white-space:normal}
+.tl-signin .login-heading {font:600 italic 1.65rem/1.16 TLTitle,Georgia,serif;color:#114d40}
+.tl-signin h2.login-heading {font-size:1.25rem;margin:1rem 0 .7rem}
+.tl-signin .login-form .form-control {border:1px solid #a7b6ac;border-radius:.45rem;min-height:3rem}
+.tl-signin #loginbtn {width:100%;background:#115847;border:0;color:#fff;font-weight:700;border-radius:.45rem}
+.tl-signin a {color:#0d634e}
+.tl-signin .login-identityprovider-btn {display:flex;align-items:center;justify-content:center;gap:.65rem;border:1px solid #b6c2b9;padding:.65rem;background:white;color:#153f36}
+.tl-signin .tl-provider-fallback::before {content:"";width:.9rem;height:.9rem;border:2px solid #117059;border-radius:50%;box-shadow:inset 3px 0 #f7cb55}
+.tl-signin :focus-visible {outline:3px solid #a8551e;outline-offset:3px}
+@media(max-width:720px){.tl-signin #region-main {display:block;padding:1.4rem}.tl-signin #region-main::before {min-height:0;height:5rem;margin:-1.4rem -1.4rem 1.4rem;background-position:85% 52%;background-size:8rem;border-radius:1rem 1rem 0 0}}
+@media(min-width:721px){.tl-signin #region-main::before{grid-area:1/1}.tl-signin #region-main>[role=main]{grid-area:1/2}}

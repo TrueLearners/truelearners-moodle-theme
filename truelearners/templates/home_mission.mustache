@@ -1,0 +1,48 @@
+{{#hasbenefits}}
+<section class="tl-fieldnotes" id="how-we-help" aria-labelledby="tl-help-title">
+    <div class="tl-notes-stage">
+    <header class="tl-notes-lead tl-scene-frame">
+        <h2 id="tl-help-title">{{#mission}}{{mission}}{{/mission}}{{^mission}}How we help{{/mission}}</h2>
+        <div>{{{intro}}}</div>
+    </header>
+    <svg class="tl-note-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <g id="tl-plate-1">
+                <path fill="#ffdf76" d="m35 68 124-13 4 74-122 12z"/>
+                <path d="m51 85 61-6m-58 21 40-4m-39 20 65-6"/>
+                <path fill="#ec8055" d="m101 103 51-70 12 9-54 67-15 8z"/>
+                <path d="m149 38 12 9m-60 56 9 6m-15 8 5-12"/>
+                <path class="tl-trace" pathLength="1" d="m119 87 10 8 23-30"/>
+            </g>
+            <g id="tl-plate-2">
+                <path fill="#fff7db" d="m60 36 87 9-10 93-9-6-9 4-9-7-9 4-9-7-10 4-10-7-10 3z"/>
+                <path d="m72 57 49 5m-51 9 29 4m-31 8 43 5"/>
+                <ellipse fill="#ffcd4e" cx="77" cy="118" rx="31" ry="12"/>
+                <path fill="#ffcd4e" d="M46 118v10c1 17 61 17 62 0v-10c-8 14-54 15-62 0z"/>
+                <path d="m55 127 0 5m9-2 0 5m10-4v5m10-5v5m9-8v5"/>
+                <path class="tl-trace" pathLength="1" d="m102 103 44 5m-40 4 38 3"/>
+            </g>
+            <g id="tl-plate-3">
+                <path fill="#b4d6c8" d="m34 90 28-49 44 25 39-20 22 64-43 24-45-24-38 30z"/>
+                <path d="m62 41 17 69m27-44 18 68"/>
+                <path class="tl-trace" pathLength="1" d="M48 105q4-36 29-20t32 4q8-6 16-11"/>
+                <path fill="#ef885a" d="m126 93-7-42 29-4-5 10 9 7-30 6"/>
+                <circle fill="#ffcd4e" cx="48" cy="105" r="5"/>
+            </g>
+            <g id="tl-plate-4">
+                <path fill="#ffcf53" d="M100 103C82 88 57 73 63 54c6-19 29-18 38-3 9-19 35-19 42-3 9 21-24 46-43 55z"/>
+                <path fill="#c3dfd1" d="M33 111 50 93q8-8 18-4l26 10q8 5 3 11l-18-3 25 8 32-18q13-8 19-1l-36 32q-9 8-23 6l-35-8-13 10z"/>
+                <path fill="#ee8258" d="m27 114 12-12 22 29-11 12z"/>
+                <path class="tl-trace" pathLength="1" d="m53 55-10-5m20-13-6-9m90 51 12-4"/>
+            </g>
+        </defs>
+    </svg>
+    {{#benefits}}
+    <article class="tl-note tl-scene-frame">
+        <figure aria-hidden="true"><svg viewBox="0 0 195 165" focusable="false"><use href="#tl-plate-{{plate}}"/></svg></figure>
+        <div class="tl-note-copy"><h3><span>{{title}}</span></h3><div>{{{body}}}</div></div>
+    </article>
+    {{/benefits}}
+    </div>
+</section>
+{{/hasbenefits}}

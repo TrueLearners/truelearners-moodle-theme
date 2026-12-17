@@ -1,0 +1,16 @@
+{{> theme_truelearners/head}}
+<div id="page">
+{{#secure}}<header>{{{output.secure_layout_language_menu}}} {{{output.secure_layout_login_info}}}</header>{{/secure}}
+{{#login}}{{{output.lang_menu}}}{{/login}}
+{{#heading}}{{{output.page_heading}}}{{/heading}}
+<div id="page-content" class="{{#secure}}tl-exam{{/secure}}">
+<div id="region-main-box"><div id="region-main">
+{{#activity}}{{> core/activity_header}}{{/activity}}
+{{{output.main_content}}}
+</div></div>
+{{{blocks}}}
+</div></div>
+{{{output.standard_after_main_region_html}}}
+</div>
+{{{output.standard_end_of_body_html}}}
+</body></html>

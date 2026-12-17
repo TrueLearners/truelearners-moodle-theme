@@ -1,0 +1,300 @@
+/* Moodle 4.5 utilities. The independent UI bundle supplies forms, tables and dropdowns. */
+[hidden],.hidden,.hide,.jsenabled .hide-js,.jsenabled .hiddenifjs,body:not(.jsenabled) .visibleifjs,.dir-ltr .dir-ltr-hide,.dir-rtl .dir-rtl-hide{display:none!important}
+.accesshide,.accesshideonly,.skip:not(:focus),.skip-block:not(:focus),.visually-hidden,.sr-only-focusable:not(:focus):not(:active){border:0!important;clip:rect(0,0,0,0)!important;height:1px!important;width:1px!important;margin:-1px!important;overflow:hidden!important;padding:0!important;position:absolute!important;white-space:nowrap!important}
+.skip:focus,.skip-block:focus{position:fixed;top:6px;left:10px;z-index:10000;background:white;color:#00584e;padding:1rem}
+.icon{width:1em;height:1em;font-size:1em;margin-inline-end:.4em;vertical-align:middle;box-sizing:content-box}.icon-no-margin .icon,.btn-icon .icon{margin:0}
+.userpicture,.userinitials{border-radius:50%}.userinitials{display:inline-flex;align-items:center;justify-content:center;background:#e4f3ed;color:#17443f}.size-35{width:35px;height:35px}.size-100{width:100px;height:100px}.size-16{width:16px;height:16px}.size-64{width:64px;height:64px}.size-50{width:50px;height:50px}
+.img-fluid,img.userpicture,.mediaplugin video,.activity-description img,.no-overflow img,.content img:not(.icon){max-width:100%}
+.no-overflow,.table-responsive{overflow:auto}.text-truncate{min-width:0}.invisible{visibility:hidden}
+.me-auto{margin-inline-end:auto!important}.ms-auto{margin-inline-start:auto!important}.me-0{margin-inline-end:0!important}.ms-0{margin-inline-start:0!important}
+.text-start{text-align:start!important}.text-end{text-align:end!important}.border-start{border-inline-start:1px solid #ddd}.border-end{border-inline-end:1px solid #ddd}
+.dropdown-menu-end{right:0;left:auto}.float-end{float:right}.float-start{float:left}.dir-rtl{direction:rtl}
+.btn-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:50%;min-height:32px;min-width:32px}.btn-icon:hover{background:#e6efec}
+.tl-exam{display:flex;gap:1.5rem;padding:1rem;flex-wrap:wrap}.tl-exam #region-main-box{flex:1 1 35rem;min-width:0}.tl-exam .block-region{flex:0 1 20rem}
+.pagelayout-login #region-main{max-width:34rem;margin:5vh auto;padding:1.25rem}.pagelayout-login .login-logo img{max-width:100%;height:auto}
+.pagelayout-login .login-divider{border-top:1px solid #ddd;margin:1.5rem 0}.pagelayout-login .login-identityprovider-btn{display:block}
+.modal-backdrop{z-index:1040}.moodle-dialogue-base .moodle-dialogue{max-width:96vw;background:white;box-shadow:0 5px 30px #0002;border-radius:12px;overflow:auto}.moodle-dialogue-base .moodle-dialogue-hd,.moodle-dialogue-base .moodle-dialogue-bd{padding:1rem}
+.moodle-dialogue-base .moodle-dialogue-hd{display:flex;justify-content:space-between}.yui3-widget-mask{background:rgba(9,33,33,.48)}
+.fitem,.form-item{margin-block:1.15rem}.mform .fdescription{margin:.75rem 0}.mform .felement>*{max-width:100%}
+.fitem .form-control,.fitem .custom-select,.form-setting .form-control{max-width:100%}
+.collapsible-actions{text-align:end;margin-bottom:.75rem}.collapsible-actions a{cursor:pointer}.collapsible-actions .collapseall{display:inline-block}
+.form-label .form-shortname{display:block;overflow-wrap:anywhere}.editor_atto_content,.editor_atto_content_wrap{background:white}.filemanager,.filepicker{max-width:100%}
+.generaltable{border-collapse:collapse;width:100%;margin-bottom:1.5rem}.generaltable td,.generaltable th{padding:.75rem;border-bottom:1px solid #dbe4e0;text-align:start;vertical-align:top}
+.block .header .block_action{float:right}.block .content{overflow-wrap:anywhere}.block .list,.block .unlist,.unlist{padding:0;list-style:none}
+.block .footer{margin-top:1rem}.block .action-menu{margin-inline-start:auto}.block .moveto{display:inline-block}
+.popover-region{position:relative;display:flex;align-items:center}.popover-region-toggle{cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;min-width:32px;min-height:38px}
+.popover-region .count-container{position:absolute;top:0;right:0;background:#c63f2b;color:white;border-radius:8px;padding:0 4px;font-size:.7rem}
+.popover-region-container{position:absolute;top:100%;right:0;width:min(380px,92vw);height:min(500px,70vh);background:white;color:#173f3c;z-index:1035;border:1px solid #dce6e1;box-shadow:0 10px 45px #1232;border-radius:15px;overflow:auto}
+.popover-region.collapsed .popover-region-container,.popover-region .popover-region-container[aria-hidden=true],.popover-region .empty-message:not(:only-child){display:none}
+.popover-region-header,.popover-region-footer-container{display:flex;justify-content:space-between;padding:.7rem 1rem}.popover-region-header-text{font-size:1rem}.popover-region-content-container{overflow:auto;height:calc(100% - 92px)}
+.popover-region .content-item-container{display:block;padding:.7rem 1rem;border-bottom:1px solid #e0ebe6}.popover-region .unread{background:#f3faf8}.popover-region .loading-icon{display:none}.popover-region .loading .loading-icon{display:inline-block}
+[data-region="right-hand-drawer"]{position:fixed;top:0;bottom:0;right:0;width:min(420px,100%);height:100%;z-index:1038;background:white;box-shadow:-10px 0 30px #1232;overflow:auto}
+[data-region="right-hand-drawer"][aria-hidden=true],[data-region="right-hand-drawer"].hidden{display:none!important}
+.message-app,.message-drawer{height:100%;min-height:0}.message-app .body-container{min-height:0;overflow:auto}.message-app .body-container .content-message-container{padding:1rem}
+.course-content ul.topics,.course-content ul.weeks,.course-content ul.section,.course-content .section .section,.course-content .sections,.courseindex .courseindex-sectioncontent{list-style:none;padding:0;margin:0}
+.course-content .section .activity{list-style:none}.course-content .activity-item{min-width:0}.activityiconcontainer{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:12px;background:#e2f4ec}.activityiconcontainer .activityicon{width:24px;height:24px;margin:0}
+.courseindex-item{display:flex;align-items:center;gap:5px;padding:.5rem .25rem}.courseindex-item-content{flex:1;min-width:0}.courseindex-link{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.courseindex-sectioncontent{margin-inline-start:1rem!important}.courseindex-item-content .completioninfo{margin-inline-start:auto}
+.collapsed .expanded-icon,.collapsed .expandedcontent,.collapsed .expanded-content,[aria-expanded=false]>.expanded-icon,[aria-expanded=true]>.collapsed-icon,:not(.collapsed)>.collapsed-icon{display:none}
+.course-content .section-summary{overflow-wrap:anywhere}.calendarwrapper table,.calendarmonth{width:100%;table-layout:fixed}.calendarmonth td,.calendarmonth th{text-align:center;padding:.4rem;vertical-align:top}.calendarmonth ul{padding:0;list-style:none}.calendarmonth.calendar_event_course{border-collapse:collapse}
+.maincalendar .calendarmonth td{height:6rem}.calendar-controls{display:flex;align-items:center;justify-content:space-between}.calendar-controls .current{text-align:center;font-size:1.15rem}
+@media(max-width:760px){.popover-region-container{position:fixed;top:80px;right:4vw}.maincalendar .calendarmonth td{height:3rem}.calendarmonth td,.calendarmonth th{padding:.15rem}.calendarmonth .eventname{overflow-wrap:anywhere}}
+.ms-0{margin-inline-start:0!important}.me-0{margin-inline-end:0!important}.ps-0{padding-inline-start:0!important}.pe-0{padding-inline-end:0!important}.gap-0{gap:0!important}
+.ms-1{margin-inline-start:.25rem!important}.me-1{margin-inline-end:.25rem!important}.ps-1{padding-inline-start:.25rem!important}.pe-1{padding-inline-end:.25rem!important}.gap-1{gap:.25rem!important}
+.ms-2{margin-inline-start:.5rem!important}.me-2{margin-inline-end:.5rem!important}.ps-2{padding-inline-start:.5rem!important}.pe-2{padding-inline-end:.5rem!important}.gap-2{gap:.5rem!important}
+.ms-3{margin-inline-start:1rem!important}.me-3{margin-inline-end:1rem!important}.ps-3{padding-inline-start:1rem!important}.pe-3{padding-inline-end:1rem!important}.gap-3{gap:1rem!important}
+.ms-4{margin-inline-start:1.5rem!important}.me-4{margin-inline-end:1.5rem!important}.ps-4{padding-inline-start:1.5rem!important}.pe-4{padding-inline-end:1.5rem!important}.gap-4{gap:1.5rem!important}
+.ms-5{margin-inline-start:3rem!important}.me-5{margin-inline-end:3rem!important}.ps-5{padding-inline-start:3rem!important}.pe-5{padding-inline-end:3rem!important}.gap-5{gap:3rem!important}
+/* Keep hidden controls out of the focus order. The drawer itself is managed by core_message. */
+.drawer[aria-hidden=true],.drawer.hidden,.drawer.closed{visibility:hidden}
+.message-drawer:not(.show)[aria-hidden=true]{display:none}
+.drawer[data-region=right-hand-drawer][aria-hidden=false]{display:block;visibility:visible}
+[data-region=right-hand-drawer] .drawerheader{display:flex;justify-content:flex-end}
+.drawer .drawercontent{overflow:auto;height:100%}
+.btn-close{background:transparent;border:none}.btn-close::before{content:"×";font-size:1.5rem}
+.profile_tree dd,.course-content,.form-setting,.notification-message{overflow-wrap:anywhere}
+
+/* Core confirmations are normal page content, including the no-JS form. */
+#notice.modal-in-page {
+    position:static;display:block;inset:auto;width:auto;height:auto;z-index:auto;
+    max-width:42rem;margin:clamp(1rem,5vh,4rem) auto;overflow:visible;pointer-events:auto;
+}
+#notice.modal-in-page .modal-content {border:1px solid #9bb7ad;border-top:4px solid #176859;border-radius:.38rem;box-shadow:0 10px 28px #12372b12}
+#notice.modal-in-page .modal-body {line-height:1.65;overflow-wrap:anywhere}
+#notice.modal-in-page .modal-footer {display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+#page-course-delete #notice .modal-footer .btn-primary {background:#963825!important;border-color:#963825!important;color:white}
+
+/* File state rules adapted from Moodle 4.5, GPL-3.0-or-later. */
+.filemanager-loading {
+    display: none;
+}
+
+.jsenabled .filemanager-loading {
+    display: block;
+    margin-top: 100px;
+}
+
+.filemanager.fm-loading .filemanager-toolbar,
+.filemanager.fm-loading .fp-pathbar,
+.filemanager.fm-loading .filemanager-container,
+.filemanager.fm-loaded .filemanager-loading,
+.filemanager.fm-maxfiles .fp-btn-add,
+.filemanager.fm-maxfiles .dndupload-message,
+.filemanager.fm-noitems .fp-btn-download,
+.filemanager.fm-noitems .fp-btn-delete,
+.filemanager .fm-empty-container,
+.filemanager.fm-noitems .filemanager-container .fp-content {
+    display: none;
+}
+
+.filemanager .fp-img-downloading {
+    display: none;
+    padding-top: 7px;
+}
+
+.filemanager .filemanager-updating {
+    display: none;
+    text-align: center;
+}
+
+.filemanager.fm-updating .filemanager-updating {
+    display: block;
+    margin-top: 37px;
+}
+
+.filemanager.fm-updating .fm-content-wrapper,
+.filemanager.fm-nomkdir .fp-btn-mkdir,
+.fitem.disabled .filemanager .filemanager-toolbar,
+.fitem.disabled .filemanager .fp-pathbar,
+.fitem.disabled .filemanager .fp-restrictions,
+.fitem.disabled .filemanager .fm-content-wrapper {
+    display: none;
+}
+.dndupload-message {
+    display: none;
+}
+
+.dndsupported .dndupload-message {
+    display: inline;
+}
+
+.dnduploadnotsupported-message {
+    display: none;
+}
+
+.dndnotsupported .dnduploadnotsupported-message {
+    display: inline;
+}
+
+.dndupload-target {
+    display: none;
+}
+
+.dndsupported .dndupload-ready .dndupload-target {
+    display: block;
+}
+
+.dndupload-uploadinprogress {
+    display: none;
+    text-align: center;
+}
+
+.dndupload-uploading .dndupload-uploadinprogress {
+    display: block;
+}
+
+.dndupload-arrow {
+    width: 100%;
+    height: 80px;
+    position: absolute;
+    top: 5px;
+    color: #687972;
+}
+
+.fitem.disabled .filepicker-container,
+.fitem.disabled .fm-empty-container {
+    display: none;
+}
+
+.dndupload-progressbars {
+    padding: 10px;
+    display: none;
+}
+
+.dndupload-inprogress .dndupload-progressbars {
+    display: block;
+}
+
+.dndupload-inprogress .fp-content {
+    display: none;
+}
+
+.filemanager.fm-noitems .dndupload-inprogress .fm-empty-container {
+    display: none;
+}
+
+.filepicker-filelist.dndupload-inprogress .filepicker-container {
+    display: none;
+}
+
+.filepicker-filelist.dndupload-inprogress a {
+    display: none;
+}
+.filemanager.fp-select .fp-select-loading {
+    display: none;
+}
+
+.filemanager.fp-select.loading .fp-select-loading {
+    display: block;
+}
+
+.filemanager.fp-select.loading form {
+    display: none;
+}
+
+.filemanager.fp-select.fp-folder .fp-license,
+.filemanager.fp-select.fp-folder .fp-author,
+.filemanager.fp-select.fp-file .fp-file-unzip,
+.filemanager.fp-select.fp-folder .fp-file-unzip,
+.filemanager.fp-select.fp-file .fp-file-zip,
+.filemanager.fp-select.fp-zip .fp-file-zip {
+    display: none;
+}
+
+.filemanager.fp-select .fp-file-setmain,
+.filemanager.fp-select .fp-file-setmain-help {
+    display: none;
+}
+
+.filemanager.fp-select.fp-cansetmain .fp-file-setmain,
+.filemanager.fp-select.fp-cansetmain .fp-file-setmain-help {
+    display: inline-block;
+}
+
+.filemanager .fp-mainfile .fp-filename {
+    font-weight: bold;
+}
+
+.filemanager.fp-select.fp-folder .fp-file-download {
+    display: none;
+}
+.fm-operation {
+    font-weight: bold;
+}
+
+.filemanager.fp-select .fp-original.fp-unknown,
+.filemanager.fp-select .fp-original .fp-originloading {
+    display: none;
+}
+
+.filemanager.fp-select .fp-original.fp-loading .fp-originloading {
+    display: inline;
+}
+
+.filemanager.fp-select .fp-reflist.fp-unknown,
+.filemanager.fp-select .fp-reflist .fp-reflistloading {
+    display: none;
+}
+
+.filemanager.fp-select .fp-reflist.fp-loading .fp-reflistloading {
+    display: inline;
+}
+.moodle-dialogue-hidden,.yui3-widget-hidden,.moodle-dialogue[aria-hidden=true]{display:none!important}
+.filemanager .filemanager-toolbar,.filemanager .fp-toolbar,.filemanager .fp-navbar{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.filemanager .fp-viewbar{margin-inline-start:auto}
+.filemanager.fm-noitems .fm-empty-container{display:block;padding:2rem;text-align:center;border:1px dashed #92a59b}
+.popover-region-notifications .popover-region-header-container{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.85rem 1rem;border-bottom:1px solid #d4dfd7}
+.popover-region-notifications .popover-region-header-actions,.popover-region-notifications .content-item-body{display:flex;align-items:center;gap:.65rem}
+.popover-region-notifications .notification-message{font-size:.97rem;line-height:1.4;font-weight:600}
+.popover-region-notifications .timestamp,.popover-region-notifications .view-more{font-size:.8rem;font-weight:450}
+.popover-region-notifications .popover-region-content-container{overflow:auto;max-height:min(52vh,28rem)}
+.tl-bar .tl-primary-links,.tl-bar .tl-primary-links .more-nav{height:auto;flex-wrap:wrap}
+.tl-bar .tl-primary-links a{transition:background-color .2s,box-shadow .2s}
+.tl-bar .tl-primary-links a:is(:hover,:focus-visible){background:#ffffffb5;box-shadow:inset 0 1px white}
+@media(prefers-reduced-motion:no-preference){.tl-motion #page-header h1{transform:translateX(calc(var(--tl-header-scroll,0)*14px))}}
+.tl-enroll{margin:3rem 0 1rem;background:#124b40;color:#fff9e6;padding:clamp(2rem,6vw,6rem);border-radius:2px 2px 2rem 2px}
+.tl-enroll>div{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:1.5rem}
+.tl-enroll h2{color:inherit;font:italic 600 clamp(2.1rem,5vw,5rem)/1.04 TLTitle,Georgia,serif;margin:0}
+.tl-enroll .tl-enroll-link{display:inline-flex;gap:1rem;align-items:center;background:#ffda65;color:#153e32;font-weight:750;text-decoration:none;border-radius:2rem;padding:.85rem 1.5rem}
+@media(prefers-reduced-motion:no-preference){.tl-motion .tl-enroll>div{transform:translateY(calc((1 - var(--tl-invite,1))*32px))}.tl-motion .tl-enroll-link span{transform:rotate(calc((1 - var(--tl-invite,1))*45deg))}}
+.tl-home .tl-detail .courseimage img{width:auto;max-width:min(100%,40rem);max-height:14rem;height:auto;object-fit:contain}
+.tl-home .tl-detail .d-flex{flex-wrap:wrap;gap:1rem}
+.tl-tutors{list-style:none;padding:0;margin:1rem 0;display:flex;flex-wrap:wrap;gap:1rem}
+.tl-tutors li{display:flex;align-items:center;gap:.6rem}.tl-tutors small{display:block}.tl-tutors img{border-radius:50%}
+.tl-rewards{max-width:46rem;margin:auto}.tl-rewards li{padding:.75rem;border-bottom:1px solid #c5d4c7}.tl-rewards form{margin:1rem 0}.tl-rewards .tl-stamp{font:italic 600 1.2rem Georgia;color:#185342;border:2px dashed currentColor;padding:.45rem .8rem;display:inline-block;transform:rotate(-2deg)}
+.tl-work .course-section .activity-item{border-inline-start:3px solid #cddecf;padding-inline-start:1rem}
+
+/* Brand the real file-manager loading states. Moodle owns their visibility. */
+.jsenabled .filemanager-loading,.filemanager.fp-select.loading .fp-select-loading{
+    min-height:5.6rem;margin:.8rem 0;text-align:center;
+}
+.jsenabled .filemanager-loading::before,.filemanager.fp-select.loading .fp-select-loading::before{
+    content:"";display:block;width:3.7rem;height:3.7rem;margin:0 auto .6rem;border-radius:1rem;
+    background:linear-gradient(130deg,#ffffff96 3%,transparent 47%,#fff8 84%),url(logo.webp) center/cover;
+    box-shadow:inset 0 2px 3px white,inset 0 -3px 8px #1b675b91,0 6px 16px #1b675b3b;
+    outline:1px solid #fff9;
+}
+@media(prefers-reduced-motion:no-preference){
+    .jsenabled .filemanager-loading::before,.filemanager.fp-select.loading .fp-select-loading::before{
+        animation:tl-glass-drop .65s cubic-bezier(.19,.85,.32,1.18) both;
+    }
+}
+@keyframes tl-glass-drop{
+    0%{transform:translateY(-1rem) scale(.24,.48);border-radius:50%;opacity:.3}
+    55%{transform:scale(1.12,.86);border-radius:40%}
+    100%{transform:none;opacity:1}
+}
+
+/* Moodle owns modal visibility. Bootstrap's display:none default otherwise leaves only the backdrop. */
+.modal[data-region="modal-container"].show:not(.hide):not([aria-hidden="true"]) { display:block; }
+.modal[data-region="modal-container"] .modal-dialog { max-width:min(calc(100% - 1rem), var(--tl-modal-width, 640px)); }
+.modal[data-region="modal-container"] .modal-lg { --tl-modal-width: 900px; }
+.modal[data-region="modal-container"] .modal-xl { --tl-modal-width: 1140px; }
+.modal[data-region="modal-container"] .modal-body { min-width:0; }
+.modal[data-region="modal-container"] .btn-close { border:0; background:transparent; font-size:1.5rem; margin-inline-start:auto; }
+.que .questionflag :is(img,svg,input[type="image"]) { width:1rem; height:1rem; object-fit:contain; vertical-align:middle; }
+.questionflag { display:flex; align-items:center; gap:.35rem; }
+.course-content .activityiconcontainer { width:2.25rem; height:2.25rem; border-radius:.6rem; }
+.course-content .activityiconcontainer .activityicon,
+.course-content .activityiconcontainer > svg,
+.activitychooser .activityiconcontainer :is(img,svg) { width:1.15rem; height:1.15rem; max-width:1.15rem; object-fit:contain; }
+.course-content :is([data-region="action-menu"],.action-menu,.inplaceeditable) :is(img.icon,svg) { width:1rem; height:1rem; vertical-align:middle; }

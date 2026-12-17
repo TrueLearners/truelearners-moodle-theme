@@ -1,0 +1,32 @@
+name: Moodle packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - truelearners/version.php
+      - plugins/**/version.php
+      - .github/workflows/package.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify ZIPs
+        run: ./scripts/package.sh
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          theme_zip=$(find dist -name 'truelearners-theme-*.zip')
+          version=${theme_zip##*theme-}
+          version=${version%.zip}
+          tag="moodle-$version"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "TrueLearners $version" --notes-file journal.md
+          fi

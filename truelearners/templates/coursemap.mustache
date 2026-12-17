@@ -1,0 +1,26 @@
+<section class="tl-course-map" aria-labelledby="tl-map-title">
+    <header class="tl-map-cover">
+        <div><h2 id="tl-map-title">Your learning trail</h2>
+        {{#tracked}}<label for="tl-course-progress">{{done}} of {{total}} tracked activities complete</label>
+        <progress id="tl-course-progress" max="{{total}}" value="{{done}}">{{done}} / {{total}}</progress>{{/tracked}}
+        {{#next}}<a class="tl-map-resume" href="{{url}}">Continue · {{{name}}} →</a>{{/next}}</div>
+        <a class="tl-map-list" href="#tl-standard-course">View full course ↓</a>
+    </header>
+    {{#sections}}
+    <section class="tl-map-unit">
+        <h3>{{{name}}}</h3>
+        <ol>
+        {{#steps}}
+            <li class="{{#done}}is-complete{{/done}} {{#next}}is-next{{/next}} {{#locked}}is-locked{{/locked}}">
+                {{#url}}<a href="{{url}}">{{/url}}{{^url}}<div>{{/url}}
+                <span class="tl-map-pin" aria-hidden="true">{{#done}}✓{{/done}}{{^done}}{{#locked}}<i class="fa fa-lock"></i>{{/locked}}{{^locked}}✦{{/locked}}{{/done}}</span>
+                <span class="tl-map-step"><strong>{{{name}}}</strong>
+                {{#done}}<small>Complete</small>{{/done}}{{#next}}<small>Up next</small>{{/next}}{{#locked}}<small>Locked · see full course for details</small>{{/locked}}</span>
+                {{#url}}</a>{{/url}}{{^url}}</div>{{/url}}
+            </li>
+        {{/steps}}
+        </ol>
+    </section>
+    {{/sections}}
+</section>
+<div id="tl-standard-course" tabindex="-1"></div>
