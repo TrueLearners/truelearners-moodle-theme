@@ -55,3 +55,7 @@ Fixed mismatched administrator ID types during cron installation. Added a regres
 ## 2026121809
 
 Added Clerk OAuth discovery and strict JWT checks. Linked accounts retain their current Moodle service and capability restrictions. Parallel fixtures exercise repeated calls and permission denial.
+
+## 2026121810
+
+Isolated Clerk sign-in from Moodle’s AMD loader. The page retains Moodle session checks and its fallback link. Authentication responses disable caching.

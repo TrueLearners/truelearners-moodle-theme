@@ -1,4 +1,4 @@
-# TrueAgent 2026121809 — Clerk OAuth
+# TrueAgent 2026121810 — Clerk OAuth
 
 Upgrade the protocol and finish Moodle Notifications. Sign in normally and link your own Clerk account at https://truelearners.org/webservice/trueagent/account.php before switching. Verify membership in the restricted truelearners_mcp service for each linked user. Linking grants no Moodle roles or service membership.
 
