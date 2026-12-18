@@ -89,7 +89,8 @@ final class oauth {
         if (!$grant) return true; // Existing native Moodle service tokens retain native authentication.
         if (!empty($grant->family)) {
             $family=json_decode((string)get_config('webservice_trueagent','family_'.$grant->family));
-            if (!$family || !empty($family->revoked) || $family->expires<=time()) return false;
+            if (!$family || !empty($family->revoked) || $family->expires<=time() ||
+                    (!empty($family->clerklink) && !clerk_identity::grant_allowed($family))) return false;
         }
         $client = self::client($grant->client);
         return $grant->expires > time() && $grant->resource === self::resource() && $client && !empty($client->enabled);

@@ -43,3 +43,7 @@ Reproduced valid PKCE authorization being rejected because Moodle's alphabetic p
 ## Theme course rewards tabs 2026121802
 
 Moved Leaderboard and Shop from the floating primary navbar into native course secondary navigation with course-scoped URLs. Kept the course frame and selected tab on rewards pages, with an accessible fallback for layouts without secondary navigation. Checked PHP/layout behavior and responsive rendered fixtures, then added a theme-only packaging workflow and release.
+
+## MCP 2026121807
+
+Added optional Clerk identity linking with Moodle consent. Each user can review and revoke connections. Signed token tests cover invalid claims and prevent restoring grants after unlinking.

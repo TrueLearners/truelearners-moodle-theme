@@ -39,7 +39,7 @@ try {
         if (!preg_match('/^[a-zA-Z0-9._~-]{43,128}$/D',$verifier) || !hash_equals($grant->challenge,$hash) ||
                 $grant->redirect!==required_param('redirect_uri',PARAM_RAW_TRIMMED)) $fail();
         $family=(object)['userid'=>$grant->userid,'client'=>$grant->client,'resource'=>$resource,
-            'redirect'=>$grant->redirect,'expires'=>time()+30*86400,'revoked'=>false,'signingkey'=>bin2hex(random_bytes(32))];
+            'redirect'=>$grant->redirect,'created'=>time(),'clerklink'=>$grant->clerklink??0,'clerkversion'=>$grant->clerkversion??'', 'expires'=>time()+30*86400,'revoked'=>false,'signingkey'=>bin2hex(random_bytes(32))];
     } else {
         $family=$grant;
         if ($family->expires<=time() || !empty($family->revoked)) $fail();
@@ -52,7 +52,7 @@ try {
             $fail();
         }
     }
-    if (!oauth::resolve($grant->client,$grant->redirect)) $fail();
+    if ((!empty($grant->clerklink) && !\webservice_trueagent\local\clerk_identity::grant_allowed($grant)) || !oauth::resolve($grant->client,$grant->redirect)) $fail();
     $user=$DB->get_record('user',['id'=>$grant->userid,'deleted'=>0,'suspended'=>0],'*',MUST_EXIST);
     if (empty($user->confirmed) || ($user->auth??'')==='nologin' ||
             !has_capability('webservice/trueagent:use',context_system::instance(),$user)) $fail();

@@ -12,7 +12,10 @@ files = [p for p in sorted(source.rglob("*")) if p.is_file() and
          not any((x.startswith(".") and x != ".htaccess") or x == "node_modules" for x in p.relative_to(source).parts)]
 with ZipFile(target, "w", ZIP_DEFLATED) as archive:
     for file in files:
-        archive.write(file, Path("trueagent") / file.relative_to(source))
+        from zipfile import ZipInfo
+        info = ZipInfo((Path("trueagent") / file.relative_to(source)).as_posix())
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
 with ZipFile(target) as archive, TemporaryDirectory() as temp:
     assert archive.testzip() is None
     archive.extractall(temp)

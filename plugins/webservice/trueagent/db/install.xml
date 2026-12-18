@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="webservice/trueagent/db" VERSION="2026121807" COMMENT="Verified Clerk identity links">
+<TABLES><TABLE NAME="trueagent_clerk_links" COMMENT="One verified Clerk identity per Moodle account">
+<FIELDS>
+<FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+<FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="identityhash" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="issuer" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="clerkid" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="generation" TYPE="char" LENGTH="32" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+<FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+<FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+</FIELDS><KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/><KEY NAME="userfk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/></KEYS>
+<INDEXES><INDEX NAME="identityunique" UNIQUE="true" FIELDS="identityhash"/><INDEX NAME="userunique" UNIQUE="true" FIELDS="userid"/></INDEXES>
+</TABLE></TABLES></XMLDB>

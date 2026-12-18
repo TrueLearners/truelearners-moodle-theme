@@ -3,6 +3,7 @@
 require_once(__DIR__.'/../../config.php');
 require_once($CFG->dirroot.'/webservice/lib.php');
 use webservice_trueagent\local\oauth;
+use webservice_trueagent\local\clerk_identity;
 if (!is_https() || !get_config('webservice_trueagent','enabled')) throw new moodle_exception('nopermissions','error','','MCP');
 $client=required_param('client_id',PARAM_RAW_TRIMMED);
 $redirect=required_param('redirect_uri',PARAM_RAW_TRIMMED);
@@ -24,11 +25,37 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/webservice/trueagent/authorize.php',[
     'client_id'=>$client,'redirect_uri'=>$redirect,'code_challenge'=>$challenge,'state'=>$state,
     'code_challenge_method'=>$method,'resource'=>$resource,'response_type'=>'code','scope'=>'moodle']));
+$via=optional_param('via_clerk','',PARAM_RAW_TRIMMED);
+if ($via!=='') $PAGE->set_url(new moodle_url($PAGE->url,['via_clerk'=>$via]));
 $PAGE->set_heading('Continue to Moodle');
 $PAGE->set_title('Continue to Moodle');
+if (clerk_identity::ready() && (!isloggedin() || isguestuser()) &&
+        optional_param('login','',PARAM_RAW_TRIMMED)!=='moodle' && $via==='') {
+    $request=clerk_identity::request($PAGE->url->out(false));
+    echo $OUTPUT->header(),'<main class="container py-4"><h1>Connect to TrueLearners</h1>',
+        '<p>Choose your sign-in method. Moodle permissions apply either way.</p>',
+        html_writer::link(new moodle_url('/webservice/trueagent/clerk.php',['request'=>$request]),'Continue with Clerk',['class'=>'btn btn-primary']),
+        ' ',html_writer::link(new moodle_url($PAGE->url,['login'=>'moodle']),'Continue with Moodle',['class'=>'btn btn-secondary']),
+        '</main>',$OUTPUT->footer();
+    exit;
+}
+if (optional_param('login','',PARAM_RAW_TRIMMED)==='moodle') $PAGE->set_url(new moodle_url($PAGE->url,['login'=>'moodle']));
 // Store the full OAuth URL before Moodle redirects to its own login/SSO.
 require_login(null,false);
 if (isguestuser() || !has_capability('webservice/trueagent:use',context_system::instance())) $respond(['error'=>'access_denied']);
+$clerkproof=$SESSION->tlclerksignin??null;
+if ($clerkproof && ((int)$clerkproof->userid!==(int)$USER->id ||
+        !clerk_identity::grant_allowed((object)['clerklink'=>$clerkproof->id,'clerkversion'=>$clerkproof->generation,'userid'=>$USER->id]))) {
+    $respond(['error'=>'access_denied']);
+}
+if ($via!=='') {
+    $proof=$SESSION->tlclerkactive??null;
+    if (!$proof || $proof->request!==$via || $proof->expires<=time() || (int)$proof->userid!==(int)$USER->id ||
+            !clerk_identity::grant_allowed((object)['clerklink'=>$proof->id,'clerkversion'=>$proof->generation,'userid'=>$USER->id])) {
+        $respond(['error'=>'access_denied']);
+    }
+    $clerkproof=$proof;
+}
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     require_sesskey();
     if (optional_param('deny',0,PARAM_BOOL)) $respond(['error'=>'access_denied']);
@@ -40,12 +67,14 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     }
     $code=bin2hex(random_bytes(32));
     set_config('code_'.hash('sha256',$code),json_encode(['userid'=>$USER->id,'client'=>$client,'redirect'=>$redirect,
-        'challenge'=>$challenge,'resource'=>$resource,'expires'=>time()+120]),'webservice_trueagent');
+        'challenge'=>$challenge,'resource'=>$resource,'expires'=>time()+120,
+        'clerklink'=>$clerkproof?(int)$clerkproof->id:0,'clerkversion'=>$clerkproof?$clerkproof->generation:'']),'webservice_trueagent');
     $transaction->allow_commit();
     $record->lastused=time(); oauth::save($record);
+    if ($via!=='') {unset($SESSION->tlclerkactive,$SESSION->tlclerkrequests[$via]);}
     $respond(['code'=>$code]);
 }
-echo $OUTPUT->header(),'<h2>Connect ',s($record->client_name),' to your Moodle account</h2><p>Signed in as ',s(fullname($USER)),
+echo $OUTPUT->header(),'<p>',html_writer::link(new moodle_url('/webservice/trueagent/account.php'),'Manage your accounts and connections'),'</p><h2>Connect ',s($record->client_name),' to your Moodle account</h2><p>Signed in as ',s(fullname($USER)),
     '. This connection uses your current Moodle permissions. Administrators can administer the site; teachers and students keep their existing course permissions. No additional role is granted.</p>',
     '<p>The application may read, change or delete data when your Moodle account permits it. Only continue if you trust this application.</p>',
     '<form method="post" action="',$PAGE->url->out(),'"><input type="hidden" name="sesskey" value="',sesskey(),

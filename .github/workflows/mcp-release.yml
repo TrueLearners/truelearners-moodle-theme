@@ -20,6 +20,7 @@ jobs:
       - name: Verify OAuth endpoints and account isolation
         run: |
           node tests/mcp-oauth.mjs
+          node tests/mcp-clerk.mjs
           node tests/mcp-native.mjs
           node tests/mcp-plugin-install.mjs
       - name: Package and verify only MCP plugin
