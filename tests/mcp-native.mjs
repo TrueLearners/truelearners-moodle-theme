@@ -6,7 +6,7 @@ import {PHP,PHPRequestHandler} from '@php-wasm/universal';
 import {loadNodeRuntime} from '@php-wasm/node';
 const php=new PHP(await loadNodeRuntime('8.3',{emscriptenOptions:{processId:1}}));
 for(const d of ['/www','/www/webservice','/www/webservice/trueagent','/www/webservice/trueagent/classes','/www/webservice/trueagent/classes/local']) php.mkdir(d);
-for(const p of ['server.php','classes/local/mcp_server.php','classes/local/plugin_install.php']) php.writeFile('/www/webservice/trueagent/'+p,fs.readFileSync('plugins/webservice/trueagent/'+p));
+for(const p of ['server.php','metadata.php','classes/local/oauth.php','classes/local/clerk_identity.php','classes/local/mcp_server.php','classes/local/plugin_install.php']) php.writeFile('/www/webservice/trueagent/'+p,fs.readFileSync('plugins/webservice/trueagent/'+p));
 php.writeFile('/www/config.php',fs.readFileSync((process.env.TL_SOURCE_ROOT || process.cwd())+'/tests/mcp-native-fixture.php'));
 php.writeFile('/www/webservice/lib.php','<?php');
 const web=new PHPRequestHandler({php,documentRoot:'/www',absoluteUrl:'https://moodle.invalid',cookieStore:false});
@@ -56,6 +56,30 @@ try {
  const called=await client.callTool({name:'core_course_create_courses',arguments:{courses:[{categoryid:4,fullname:'MCP SDK'}]}});
  assert.equal(JSON.parse(called.content[0].text)[0].fullname,'MCP SDK');
  await client.close();
+ php.mkdir('/www/jwt');
+ for(const f of fs.readdirSync('tests/fixtures/php-jwt').filter(f=>f.endsWith('.php')))php.writeFile('/www/jwt/'+f,fs.readFileSync('tests/fixtures/php-jwt/'+f));
+ const {generateKeyPairSync,sign}=await import('node:crypto');
+ const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+ const now=Math.floor(Date.now()/1000);
+ php.writeFile('/keys',JSON.stringify({keys:[{...publicKey.export({format:'jwk'}),kid:'key',alg:'RS256'}],expires:now+300}));
+ const resource='https://moodle.invalid/webservice/trueagent/server.php';
+ const issuer='https://issuer.invalid';
+ const meta=await web.request({url:'/webservice/trueagent/metadata.php?resource=1'});
+ assert.equal(meta.json.resource,resource);assert.deepEqual(meta.json.authorization_servers,[issuer]);
+ function bearer(changes={},typ='at+jwt'){
+  const msg=[{alg:'RS256',kid:'key',typ},{iss:issuer,sub:'user_verified',exp:now+100,aud:[resource],...changes}].map(x=>Buffer.from(JSON.stringify(x)).toString('base64url')).join('.');
+  return 'Bearer '+msg+'.'+sign('RSA-SHA256',Buffer.from(msg),privateKey).toString('base64url');
+ }
+ const Authorization=bearer();
+ for(const auth of ['', 'Bearer FixtureValidToken99',bearer({exp:1}),bearer({iss:'https://other.invalid'}),bearer({aud:resource+'/other'}),bearer({aud:null}),bearer({sid:'session'},'JWT'),bearer({sub:'user_unknown',role:'admin'}),Authorization.slice(0,-9)+'bad']){
+  const res=await send('ping',{},{Authorization:auth});assert.equal(res.httpStatusCode,401,res.text);assert.match(JSON.stringify(res.headers),/well-known.*oauth-protected-resource.*server.php/);
+ }
+ for(const headers of [{'X-Fixture-Member':'no'},{'X-Fixture-Member':'expired'},{'X-Fixture-Member':'ip'},{'X-Fixture-Capability':'absent'}])assert.equal((await send('ping',{},{Authorization,...headers})).httpStatusCode,401);
+ for(let i=0;i<3;i++){
+  const result=await send('tools/call',{name:'core_course_create_courses',arguments:{courses:[{categoryid:4,fullname:'Linked'}]}},{Authorization});
+  assert.equal(JSON.parse(result.json.result.content[0].text)[0].fullname,'Linked',result.text);
+ }
+ console.log('PASS Clerk JWT, discovery, role and membership denial, repeated linked tool calls');
  console.log('Official MCP SDK connected, listed and invoked a tool.');
  console.log('PHP HTTP fixture passed: initialize, notification, listing, nested schema, execution, auth, restrictions, HTTP validation.');
 }finally{await web[Symbol.asyncDispose]();}

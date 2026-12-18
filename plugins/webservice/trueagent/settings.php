@@ -14,6 +14,8 @@ if ($hassiteconfig) {
         \webservice_trueagent\local\attachment_upload::HOSTS,PARAM_RAW_TRIMMED));
     $settings->add(new admin_setting_heading('webservice_trueagent/clerk','Optional Clerk identity',
         html_writer::link(new moodle_url('/webservice/trueagent/account.php'),'Your accounts and connections')));
+    $settings->add(new admin_setting_configcheckbox('webservice_trueagent/clerk_oauth','Require Clerk OAuth for MCP',
+        'Before enabling, link your account, confirm dedicated service membership and verify Clerk sign-in. Existing MCP clients must reconnect. Ordinary Moodle login remains available.',0));
     $settings->add(new admin_setting_configcheckbox('webservice_trueagent/clerk_enabled','Enable optional Clerk sign-in',
         'Moodle stays the OAuth server. Existing Moodle login remains available. Enable only after verifying this instance and frontend origin.',0));
     $settings->add(new admin_setting_configtext('webservice_trueagent/clerk_key','Clerk publishable key',

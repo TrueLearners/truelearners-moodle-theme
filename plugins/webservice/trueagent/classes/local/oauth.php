@@ -95,7 +95,16 @@ final class oauth {
         $client = self::client($grant->client);
         return $grant->expires > time() && $grant->resource === self::resource() && $client && !empty($client->enabled);
     }
+    public static function clerk_required(): bool {
+        return (string)get_config('webservice_trueagent','clerk_oauth')==='1';
+    }
+    public static function metadata_url(): string {
+        $r=parse_url(self::resource());
+        return $r['scheme'].'://'.$r['host'].(isset($r['port'])?':'.$r['port']:'').
+            '/.well-known/oauth-protected-resource'.$r['path'];
+    }
     public static function challenge(): string {
+        if (self::clerk_required()) return 'Bearer resource_metadata="'.self::metadata_url().'"';
         return 'Bearer resource_metadata="'.self::issuer().'/metadata.php?resource=1", scope="moodle"';
     }
     public static function routes(): string {

@@ -7,6 +7,11 @@ header('Content-Type: application/json');
 header('X-Content-Type-Options: nosniff');
 $base=oauth::issuer();
 if (optional_param('resource',0,PARAM_BOOL)) {
+    if (oauth::clerk_required()) {
+        echo json_encode(['resource'=>oauth::resource(),'authorization_servers'=>[\webservice_trueagent\local\clerk_identity::issuer()],
+            'bearer_methods_supported'=>['header']]);
+        exit;
+    }
     echo json_encode(['resource'=>oauth::resource(),'authorization_servers'=>[$base],
         'bearer_methods_supported'=>['header'],'scopes_supported'=>['moodle']]);
 } else {

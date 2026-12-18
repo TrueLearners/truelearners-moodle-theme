@@ -21,10 +21,31 @@ final class mcp_server extends \webservice_base_server {
 
     public function connect(string $token): bool {
         global $DB, $USER;
-        // Reuse Moodle's permanent-token authentication, including account and token IP restrictions.
-        $this->wsname = 'trueagent';
-        $this->token = $token;
-        $this->authenticate_user();
+        if (oauth::clerk_required()) {
+            $identity=clerk_identity::access($token);
+            $link=clerk_identity::linked($identity->issuer,$identity->subject);
+            if (!$link || !$link->active) return false;
+            $user=$DB->get_record('user',['id'=>$link->userid,'deleted'=>0,'suspended'=>0,'confirmed'=>1]);
+            if (!$user || isguestuser($user) || $user->auth==='nologin' || !is_enabled_auth($user->auth)) return false;
+            $auth=get_auth_plugin($user->auth);
+            if (!empty($auth->config->expiration) && $auth->config->expiration==1 && (int)$auth->password_expire($user->username)<0) return false;
+            $service=$DB->get_record('external_services',['shortname'=>self::SERVICE,'enabled'=>1,'restrictedusers'=>1]);
+            if (!$service) return false;
+            $this->restricted_serviceid=$service->id;
+            $this->restricted_context=\context_system::instance();
+            $this->wsname='trueagent';
+            enrol_check_plugins($user,false);
+            \core\session\manager::set_user($user);
+            set_login_session_preferences();
+            $this->userid=$user->id;
+            if (!has_capability('webservice/trueagent:use',$this->restricted_context)) return false;
+            external_api::set_context_restriction($this->restricted_context);
+        } else {
+            // Reuse Moodle's permanent-token authentication, including account and token IP restrictions.
+            $this->wsname = 'trueagent';
+            $this->token = $token;
+            $this->authenticate_user();
+        }
 
         $service = $DB->get_record('external_services', [
             'id'=>$this->restricted_serviceid, 'shortname'=>self::SERVICE, 'enabled'=>1, 'restrictedusers'=>1,
@@ -65,7 +86,7 @@ final class mcp_server extends \webservice_base_server {
         }
         return ['result'=>[
             'protocolVersion'=>self::supports($params->protocolVersion) ? $params->protocolVersion : self::VERSION,
-            'serverInfo'=>['name'=>'truelearners-moodle', 'version'=>(string)(get_config('webservice_trueagent','version')?:'2026121808')],
+            'serverInfo'=>['name'=>'truelearners-moodle', 'version'=>(string)(get_config('webservice_trueagent','version')?:'2026121809')],
             'capabilities'=>['tools'=>(object)[]],
         ]];
     }

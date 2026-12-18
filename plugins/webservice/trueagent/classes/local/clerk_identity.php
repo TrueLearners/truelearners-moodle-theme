@@ -58,6 +58,12 @@ final class clerk_identity {
         } finally {$lock->release();}
     }
     public static function verify(string $jwt): object {
+        return self::signed($jwt, false);
+    }
+    public static function access(string $jwt): object {
+        return self::signed($jwt, true);
+    }
+    private static function signed(string $jwt, bool $access): object {
         if (!self::ready() || strlen($jwt)>16384) throw new \invalid_parameter_exception('Clerk sign-in is not configured.');
         $parts=explode('.',$jwt);
         $header=count($parts)===3?json_decode(base64_decode(strtr($parts[0],'-_','+/')),true):null;
@@ -67,6 +73,20 @@ final class clerk_identity {
         $leeway=\Firebase\JWT\JWT::$leeway;
         try {\Firebase\JWT\JWT::$leeway=5;$claims=\Firebase\JWT\JWT::decode($jwt,$keys);}
         finally {\Firebase\JWT\JWT::$leeway=$leeway;}
+        if ($access) {
+            $aud=$claims->aud??null;
+            if (($header['typ']??'')!=='at+jwt' || isset($claims->sid) ||
+                    ($claims->iss??null)!==self::issuer() || !is_string($claims->sub??null) ||
+                    !preg_match('/^user_[a-zA-Z0-9]{1,240}$/D',$claims->sub) ||
+                    !is_int($claims->exp??null) || $claims->exp<=time() ||
+                    (isset($claims->iat) && (!is_int($claims->iat) || $claims->iat>time()+5 || $claims->iat>=$claims->exp)) ||
+                    (isset($claims->nbf) && (!is_int($claims->nbf) || $claims->nbf>time())) ||
+                    ($aud!==oauth::resource() && $aud!==[oauth::resource()])) {
+                throw new \invalid_parameter_exception('Invalid Clerk OAuth access token');
+            }
+            return (object)['issuer'=>$claims->iss,'subject'=>$claims->sub];
+        }
+        if (($header['typ']??'')==='at+jwt') throw new \invalid_parameter_exception('Session token required');
         if (($claims->iss??'')!==self::issuer() || !is_string($claims->sub??null) || $claims->sub==='' || strlen($claims->sub)>255 ||
                 !is_string($claims->sid??null) || $claims->sid==='' || strlen($claims->sid)>255 ||
                 !is_int($claims->exp??null) || !is_int($claims->iat??null) || $claims->exp<=time() ||

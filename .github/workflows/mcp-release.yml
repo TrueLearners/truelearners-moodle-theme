@@ -21,7 +21,10 @@ jobs:
         run: |
           node tests/mcp-oauth.mjs
           node tests/mcp-clerk.mjs
+          node tests/mcp-native.mjs &
+          first=$!
           node tests/mcp-native.mjs
+          wait "$first"
           node tests/mcp-plugin-install.mjs
       - name: Package and verify only MCP plugin
         run: python3 scripts/package-mcp.py

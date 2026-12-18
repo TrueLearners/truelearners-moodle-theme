@@ -51,3 +51,7 @@ Added optional Clerk identity linking with Moodle consent. Each user can review 
 ## MCP 2026121808
 
 Fixed mismatched administrator ID types during cron installation. Added a regression test for string IDs. Installer errors now identify the failing stage.
+
+## 2026121809
+
+Added Clerk OAuth discovery and strict JWT checks. Linked accounts retain their current Moodle service and capability restrictions. Parallel fixtures exercise repeated calls and permission denial.

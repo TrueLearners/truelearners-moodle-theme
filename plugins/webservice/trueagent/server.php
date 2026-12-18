@@ -9,6 +9,7 @@ require_once(__DIR__.'/../../config.php');
 require_once($CFG->dirroot.'/webservice/lib.php');
 
 use webservice_trueagent\local\mcp_server;
+use webservice_trueagent\local\oauth;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -20,7 +21,7 @@ if (parse_url($CFG->wwwroot,PHP_URL_SCHEME)==='https' && $auth === '' && in_arra
     header('WWW-Authenticate: '.\webservice_trueagent\local\oauth::challenge());
     http_response_code(401);
     if ($_SERVER['REQUEST_METHOD']!=='HEAD') echo json_encode(['error'=>'Authentication required',
-        'resource_metadata'=>\webservice_trueagent\local\oauth::issuer().'/metadata.php?resource=1']);
+        'resource_metadata'=>oauth::metadata_url()]);
     exit;
 }
 
@@ -45,16 +46,17 @@ if (!empty($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== $origin) {
 $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
 $server = new mcp_server(WEBSERVICE_AUTHMETHOD_PERMANENT_TOKEN);
 $allowed = false;
-if (preg_match('/^Bearer ([a-zA-Z0-9]{16,128})$/iD', $auth, $match)) {
+$clerk=oauth::clerk_required();
+if (strlen($auth)<=16391 && preg_match($clerk ? '/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/iD' : '/^Bearer ([a-zA-Z0-9]{16,128})$/iD', $auth, $match)) {
     try {
-        $allowed = \webservice_trueagent\local\oauth::access_allowed($match[1]) && $server->connect($match[1]);
+        $allowed = ($clerk || oauth::access_allowed($match[1])) && $server->connect($match[1]);
     } catch (Throwable $exception) {
         $allowed = false;
     }
 }
 if (!$allowed) {
-    header('WWW-Authenticate: Bearer resource_metadata="'.(new moodle_url('/webservice/trueagent/metadata.php',['resource'=>1]))->out(false).'"');
-    $reply(['error'=>'A valid token for the dedicated Moodle MCP service is required'], 401);
+    header('WWW-Authenticate: '.oauth::challenge().', error="invalid_token"');
+    $reply(['error'=>'invalid_token'],401);
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
