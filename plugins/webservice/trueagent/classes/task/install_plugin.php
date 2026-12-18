@@ -13,15 +13,18 @@ final class install_plugin extends \core\task\adhoc_task {
         if ($record->state!=='queued') return;
         $lock=\core\lock\lock_config::get_lock_factory('webservice_trueagent')->get_lock('plugin_deployment',0);
         if (!$lock) throw new \moodle_exception('error','error','','Another MCP plugin installation is running.');
+        $stage='administrator and approval checks';
         try {
             $record=plugin_install::read($data->uploadid);
             if ($record->state!=='queued') return;
             $user=$DB->get_record('user',['id'=>$record->userid,'deleted'=>0,'suspended'=>0,'confirmed'=>1],'*',MUST_EXIST);
-            if ($record->userid!==(int)$this->get_userid() || !is_siteadmin($user) || $record->expires<=time()) {
+            if ((string)$record->userid!==(string)$this->get_userid() || !is_siteadmin($user) || $record->expires<=time()) {
                 throw new \invalid_parameter_exception('Installation approval expired or its owner is no longer a site administrator.');
             }
             \core\session\manager::set_user($user);
+            $stage='deployment settings';
             if (!plugin_install::allowed()) throw new \invalid_parameter_exception('Native plugin deployment has been disabled.');
+            $stage='Moodle upgrade prerequisites';
             require_once($CFG->libdir.'/adminlib.php');
             require_once($CFG->libdir.'/upgradelib.php');
             require_once($CFG->libdir.'/environmentlib.php');
@@ -29,10 +32,12 @@ final class install_plugin extends \core\task\adhoc_task {
             if (!empty(get_config(null,'upgraderunning')) || moodle_needs_upgrading()) {
                 throw new \invalid_parameter_exception('Complete the existing Moodle upgrade before installing another package.');
             }
+            $stage='package revalidation';
             $validation=plugin_install::validate($record);
             if ($validation['component']!==$record->validation->component || (string)$validation['version']!==(string)$record->validation->version) {
                 throw new \invalid_parameter_exception('Validated package identity changed.');
             }
+            $stage='native file deployment';
             $record->state='installing';$record->message='Moodle cron is validating and deploying the confirmed package.';
             plugin_install::save($record);
             \core_shutdown_manager::register_function(static function() use ($record) {
@@ -47,6 +52,7 @@ final class install_plugin extends \core\task\adhoc_task {
                 $manager=\core_plugin_manager::instance();
                 $installable=[(object)['component'=>$validation['component'],'zipfilepath'=>plugin_install::zip($record)]];
                 if (!$manager->install_plugins($installable,true,true)) throw new \invalid_parameter_exception('Moodle rejected deployment of the package.');
+                $stage='dependency checks';
                 \core_component::reset();\core_plugin_manager::reset_caches();
                 $failed=[];
                 if (!\core_plugin_manager::instance()->all_plugins_ok($CFG->version,$failed,$CFG->branch)) {
@@ -59,6 +65,7 @@ final class install_plugin extends \core\task\adhoc_task {
                     plugin_install::save($record);return;
                 }
                 $CFG->target_release=$CFG->release;
+                $stage='database upgrade';
                 upgrade_noncore(false);
                 admin_apply_default_settings(null,false);
                 upgrade_themes();upgrade_finished();
@@ -70,9 +77,9 @@ final class install_plugin extends \core\task\adhoc_task {
             } finally {while(ob_get_level()>$level) ob_end_clean();}
         } catch (\Throwable $error) {
             $record->state='failed';
-            $record->message='Installation did not complete. Recheck administrator status, deployment settings and pending upgrades; then inspect Moodle task/upgrade logs and Notifications. Do not assume database changes were rolled back.';
+            $record->message='Installation failed during '.$stage.' ('.get_class($error).', line '.$error->getLine().'). Recheck administrator status, deployment settings and pending upgrades; then inspect Moodle task/upgrade logs and Notifications. Do not assume database changes were rolled back.';
             plugin_install::save($record);
-            mtrace('TrueAgent plugin installation failed; see its MCP status and native Moodle logs.');
+            mtrace($record->message);
         } finally {$lock->release();}
     }
 }

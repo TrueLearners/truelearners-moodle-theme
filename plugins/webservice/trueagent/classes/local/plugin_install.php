@@ -85,7 +85,7 @@ final class plugin_install {
                 $count=0;$bytes=0;
                 foreach (glob(self::directory().'/*.json') as $file) {
                     $old=json_decode(file_get_contents($file));
-                    if ($old && $old->userid===$USER->id && $old->expires>time() && in_array($old->state,['uploading','validated','queued','installing'],true)) {$count++;$bytes+=$old->bytes;}
+                    if ($old && (string)$old->userid===(string)$USER->id && $old->expires>time() && in_array($old->state,['uploading','validated','queued','installing'],true)) {$count++;$bytes+=$old->bytes;}
                 }
                 if ($count>=5 || $bytes+$args['bytes']>2*self::LIMIT) throw new \invalid_parameter_exception('Upload quota reached. Wait for previous uploads to expire.');
                 $record=(object)['id'=>bin2hex(random_bytes(24)),'userid'=>$USER->id,'filename'=>$args['filename'],
@@ -101,7 +101,7 @@ final class plugin_install {
         if (!$lock) throw new \invalid_parameter_exception('Upload busy; retry.');
         try {
             $record=self::read($id);
-            if ($record->userid!==$USER->id || $record->expires<=time()) throw new \invalid_parameter_exception('Upload expired or belongs to another account.');
+            if ((string)$record->userid!==(string)$USER->id || $record->expires<=time()) throw new \invalid_parameter_exception('Upload expired or belongs to another account.');
             if ($name==='trueagent_plugin_status') return self::public_status($record);
             if ($name==='trueagent_plugin_upload_chunk') {
                 $offset=$args['offset']??null;$base64=$args['base64']??null;

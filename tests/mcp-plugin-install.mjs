@@ -40,7 +40,7 @@ $USER=(object)['id'=>1];
 class moodle_exception extends Exception{}class invalid_parameter_exception extends Exception{}class coding_exception extends Exception{}
 class context_system{static function instance(){return new self;}}
 class moodle_url{function __construct(private $url){}function out($e=true){return 'https://moodle.invalid'.$this->url;}}
-function is_siteadmin($u=null){return ($u??$GLOBALS['USER'])->id===1 && !file_exists('/demoted');}
+function is_siteadmin($u=null){return (string)($u??$GLOBALS['USER'])->id==='1' && !file_exists('/demoted');}
 function require_capability($c,$x){if(!is_siteadmin())throw new Exception('Admin required');}
 function make_writable_directory($path){if(!is_dir($path))mkdir($path,0777,true);return $path;}
 function make_request_directory(){return make_writable_directory('/temp/'.bin2hex(random_bytes(8)));}
@@ -93,6 +93,10 @@ try{
  assert((await call('trueagent_plugin_install_confirm',{upload_id:id,confirmation:'yes'})).error);
  const confirm=await call('trueagent_plugin_install_confirm',{upload_id:id,confirmation:validation.confirmation});assert.equal(confirm.status,'queued');assert.equal(JSON.parse(php.readFileAsText('/queued.json')).userid,1);
  assert.equal((await call('trueagent_plugin_install_confirm',{upload_id:id,confirmation:validation.confirmation})).status,'queued');
+ const recordPath='/data/webservice_trueagent/uploads/'+id+'.json';
+ const staged=JSON.parse(php.readFileAsText(recordPath));
+ staged.userid=String(staged.userid);
+ php.writeFile(recordPath,JSON.stringify(staged));
  const task=await run(`$task=new \\webservice_trueagent\\task\\install_plugin;$task->set_custom_data((object)['uploadid'=>'${id}']);$task->set_userid(1);$task->execute();echo json_encode(\\webservice_trueagent\\local\\plugin_install::public_status(\\webservice_trueagent\\local\\plugin_install::read('${id}')));`);
  assert.equal(JSON.parse(task).status,'installed',task);assert(php.fileExists('/native-deployed'));assert(php.fileExists('/database-installed'));
  const tampered=await stage(zip);const pre=await call('trueagent_plugin_validate',{upload_id:tampered});php.writeFile('/data/webservice_trueagent/uploads/'+tampered+'.zip','tampered');assert((await call('trueagent_plugin_install_confirm',{upload_id:tampered,confirmation:pre.confirmation})).error);

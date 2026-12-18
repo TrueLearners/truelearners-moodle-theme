@@ -47,3 +47,7 @@ Moved Leaderboard and Shop from the floating primary navbar into native course s
 ## MCP 2026121807
 
 Added optional Clerk identity linking with Moodle consent. Each user can review and revoke connections. Signed token tests cover invalid claims and prevent restoring grants after unlinking.
+
+## MCP 2026121808
+
+Fixed mismatched administrator ID types during cron installation. Added a regression test for string IDs. Installer errors now identify the failing stage.

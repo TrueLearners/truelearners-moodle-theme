@@ -1,7 +1,7 @@
-# TrueAgent MCP 2026121807
+# TrueAgent MCP 2026121808
 
-Optional Clerk sign-in now links a verified Clerk identity to an existing Moodle account with explicit confirmation. Moodle continues to handle OAuth consent and permissions. The account page at /webservice/trueagent/account.php lets you review expiration dates, revoke individual connections and disconnect Clerk. Disconnecting retains an inactive pairing to prevent silent reassignment and invalidates its OAuth grants.
+This upgrade includes optional Clerk linking and keeps normal Moodle login available. The installer now accepts matching numeric and string representations of an administrator ID while rejecting other accounts. Failures report the stage, exception class and line without disclosing credentials.
 
-Clerk starts disabled. After upgrading, verify the TrueAgent MCP settings for the Clerk issuer, publishable key and Moodle frontend origin before enabling it. Normal Moodle login remains available. Test with separate accounts on staging, including your MFA policy. Disable Clerk to stop new Clerk sign-ins. Restore matching database and code backups for a full rollback.
+An earlier installer still runs the current deployment. If that installer fails, use Moodle's native plugin upgrade with the same ZIP after checking Notifications and backups. Do not remove the existing protocol. Once installed, verify Clerk settings before enabling sign-in. Moodle remains the OAuth issuer.
 
-PHP 8.3 fixture tests cover signed JWTs, account isolation, revocation, native login fallback, MCP transport and plugin validation. Live Clerk login, MFA and production database upgrades remain unverified.
+PHP fixture tests cover both ID types, account isolation and the Clerk and Moodle sign-in paths. Live authentication and deployment require separate verification.
