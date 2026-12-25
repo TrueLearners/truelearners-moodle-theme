@@ -29,7 +29,7 @@ final class design {
         if ($mode !== 'team' && ($s->tlmotion ?? true)) {
             $page->add_body_class('tl-motion');
         }
-        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121811]));
+        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121812]));
         // No module loader or React dependency for scrolling and guest popup resilience.
         $page->requires->js('/theme/truelearners/assets/shell.js');
         if ($mode !== 'team') {
@@ -37,8 +37,8 @@ final class design {
             if ($mode === 'home') {
                 $page->requires->js_call_amd('theme_truelearners/public-lazy', 'init');
                 $page->requires->js_call_amd('theme_truelearners/home-widgets', 'init');
-                $page->requires->css(new \moodle_url('/theme/truelearners/assets/registration.css'));
-                $page->requires->js('/theme/truelearners/assets/registration.js');
+                $page->requires->css(new \moodle_url('/theme/truelearners/assets/registration.css',['v'=>2026121812]));
+                $page->requires->js(new \moodle_url('/theme/truelearners/assets/registration.js',['v'=>2026121812]));
             }
         }
     }

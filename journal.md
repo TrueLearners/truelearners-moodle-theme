@@ -65,3 +65,6 @@ Isolated Clerk sign-in from Moodle’s AMD loader. The page retains Moodle sessi
 Moved rewards and spending into an independent Sparks plugin with birthday, onboarding and annual awards. Added remembered learner accounts, referral qualification and the adapted 21st UI components, while preserving Moodle permissions and legacy URLs. Added transaction, migration, account-isolation, inline-consent and browser checks, with production-only verification limits documented.
 
 The reviewed batch now includes the supplied 21st Profile Selector and How It Works components in TrueLearners colors. Registration copy is editable and partner destinations include referral UTM tags. Account actions retain Moodle session checks and TL-Entry sign-in; referral rewards are checked using SQLite integration fixtures.
+
+## 2026121812 — registration layout and multi-ZIP staging
+Fixed the homepage registration canvas collapsing under Bootstrap’s important height utility, and prevented rotated note overlap on tablets and phones. Added an administrator-only MCP tool that validates multiple attached ZIPs and aborts with cleanup if any download or package fails. Rechecked the full-style browser fixture and Moodle-native ZIP/security tests before publishing the two changed packages.

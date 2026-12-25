@@ -62,7 +62,7 @@ const Card = ({
 
   return (
     <div data-tl-reveal
-      className={`relative w-full md:w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 ${rotate} ${className}`}
+      className={`relative w-full lg:w-[280px] transition-transform duration-300 hover:z-30 hover:scale-105 ${rotate} ${className}`}
     >
       <div className="bg-white/70 backdrop-blur-xl  p-2 rounded-[25px] shadow-[0px_10px_20px_0px_#123c3518]  border border-neutral-100 ">
         <Pin className={`w-8 h-8 ${textColor} z-20 mb-6 mx-auto`} />
@@ -112,17 +112,17 @@ export interface HowItWorksProps {
 }
 
 const DEFAULT_CARD_POSITIONS: StepPosition[] = [
-  { className: "md:absolute md:top-0 md:left-[15%]", rotate: "rotate-[8deg]" },
+  { className: "lg:absolute lg:top-0 lg:left-[15%]", rotate: "rotate-[8deg]" },
   {
-    className: "md:absolute md:top-[120px] md:right-[15%]",
+    className: "lg:absolute lg:top-[120px] lg:right-[15%]",
     rotate: "-rotate-[8deg]",
   },
-  { className: "md:absolute md:top-[450px] md:left-[15%]", rotate: "rotate-[8deg]" },
+  { className: "lg:absolute lg:top-[450px] lg:left-[15%]", rotate: "rotate-[8deg]" },
   {
-    className: "md:absolute md:top-[570px] md:right-[10%]",
+    className: "lg:absolute lg:top-[570px] lg:right-[10%]",
     rotate: "-rotate-[8deg]",
   },
-  { className: "md:absolute md:top-[850px] md:left-[15%]", rotate: "rotate-[8deg]" },
+  { className: "lg:absolute lg:top-[850px] lg:left-[15%]", rotate: "rotate-[8deg]" },
 ];
 
 export default function HowItWorks({
@@ -177,7 +177,7 @@ export default function HowItWorks({
   return (
     <LazyMotion features={domAnimation}>
       <div
-        className={`bg-transparent  max-md:pt-10 max-md:pb-24 md:py-20 px-8 relative ${className}`}
+        className={`bg-transparent  max-lg:pt-10 max-lg:pb-24 lg:py-20 px-8 relative ${className}`}
       >
         <div
           className="absolute inset-0 pointer-events-none opacity-[0.08] "
@@ -200,12 +200,12 @@ export default function HowItWorks({
 
         <div className="max-w-6xl mx-auto relative z-10">
           <div
-            className="relative w-full max-w-[1000px] mx-auto flex flex-col space-y-8 md:space-y-0 md:block h-auto md:h-[var(--md-height)]"
+            className="relative w-full max-w-[1000px] mx-auto flex flex-col space-y-8 lg:space-y-0 lg:block tl-registration-track"
             style={{ "--md-height": `${height}px` } as React.CSSProperties}
           >
             {data.length > 1 && (
               <svg
-                className="absolute top-0 left-0 w-full h-full pointer-events-none hidden md:block z-0"
+                className="absolute top-0 left-0 w-full h-full pointer-events-none hidden lg:block z-0"
                 viewBox={`0 0 1000 ${height}`}
                 preserveAspectRatio="none"
               >

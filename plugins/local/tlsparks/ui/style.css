@@ -15,3 +15,13 @@
 @media(prefers-reduced-motion:reduce){[data-sparks-ui=profiles] button,[data-sparks-ui=registration] *{transition:none!important;animation:none!important}}
 
 [data-sparks-ui=registration] svg{display:block}[data-sparks-ui=registration] .bg-\[\#e9f3e9\]\/80{background-color:#e9f3e9cc}[data-sparks-ui=registration] .text-\[\#006653\]{color:#006653}[data-sparks-ui=registration] .border-\[\#b7cdb8\]{border-color:#b7cdb8}
+
+/* Bootstrap h-auto is !important: use an independent height contract for the note canvas. */
+[data-sparks-ui=registration] .tl-registration-track{height:auto;min-height:0}
+@media(min-width:1024px){[data-sparks-ui=registration] .tl-registration-track{height:var(--md-height);min-height:var(--md-height)}}
+@media(max-width:1023px){
+ [data-sparks-ui=registration] .tl-registration-track{gap:3rem}
+ [data-sparks-ui=registration] .tl-registration-track>[data-tl-reveal]{margin-top:0!important;max-width:32rem;align-self:center;--tw-rotate:3deg;transition-property:translate,box-shadow}
+ [data-sparks-ui=registration] .tl-registration-track>[data-tl-reveal]:nth-of-type(even){--tw-rotate:-3deg}
+}
+[data-sparks-ui] .text-primary{color:var(--spark-teal)!important}

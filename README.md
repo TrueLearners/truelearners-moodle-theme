@@ -35,3 +35,5 @@ The Referral Card and Reward Card come from the connected 21st MCP and are adapt
 ## Preserved integrations
 
 The existing search, AI provider, Brevo mail and page-builder plugins remain in plugins. This release packages the components changed for Sparks. Meet the Team remains unchanged for the user's later revision.
+
+The 2026121812 theme/MCP repair fixes the registration section’s Bootstrap height conflict and adds all-or-abort multi-ZIP attachment validation. See [repair and testing notes](docs/THEME-MCP-REPAIR.md).

@@ -27,7 +27,7 @@ final class attachment_upload {
         }
         return [$host,$ips[0]];
     }
-    public static function import(array $file): array {
+    public static function import(array $file, int $timeout=90): array {
         if (!plugin_install::allowed()) throw new \invalid_parameter_exception('Only a current site administrator may upload plugin attachments');
         $url=$file['download_url']??null;$fileid=$file['file_id']??null;
         if (!is_string($url) || !is_string($fileid) || $fileid==='' || strlen($fileid)>256) throw new \invalid_parameter_exception('ChatGPT must supply the attached file download_url and file_id. Do not invent a URL or use a sandbox path.');
@@ -46,7 +46,7 @@ final class attachment_upload {
             if (!$stream) throw new \invalid_parameter_exception('Cannot open attachment staging file');
             $written=0;$status=0;$exceeded=false;
             $curl=curl_init($url);
-            curl_setopt_array($curl,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>90,
+            curl_setopt_array($curl,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_MAXREDIRS=>0,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>max(1,min(90,$timeout)),
                 CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
                 CURLOPT_PROXY=>'',CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,CURLOPT_RESOLVE=>[$host.':443:'.$ip],
                 CURLOPT_USERAGENT=>'TrueAgent-Moodle-attachment/1.0',

@@ -1,9 +1,7 @@
-# MCP 2026121811 · inline Clerk account linking
+# TrueAgent MCP 2026121812
 
-The consent.php route checks the signed Clerk identity before displaying Clerk OAuth consent. A new identity is sent to native Moodle login and explicit one-to-one linking, then resumes the original consent query on the fixed local route. Linking authorizes the same Moodle user for the restricted MCP service without adding roles. Returning linked identities can consent while a different Moodle browser session remains active.
+Adds `trueagent_plugin_upload_attachments` for one to five attached Moodle plugin ZIPs. The server downloads each attachment through the existing HTTPS allowlist, public-address pinning and size checks, computes SHA-256, and uses Moodle's native package validation. Each successful package returns its own explicit installation confirmation; the batch never installs or queues anything automatically.
 
-Moodle remains authoritative for all tool permissions. Clerk-only mode verifies OAuth JWT issuer, signature, expiry, token type and exact audience. The custom consent route must be configured in Clerk after deployment and verified. Ordinary Moodle login remains available.
+If an attachment download, deadline, quota, component-uniqueness or validation check fails, the batch aborts. Previously staged files from that batch are invalidated and removed. The response identifies the failing attachment index and a safe failure reason. Existing uploads outside the batch remain untouched. A batch has a 60-second download budget, at most 20 seconds per attachment, and retains the existing hosting upload quotas. Reattach or refresh expired file references before retrying.
 
-The production Clerk config preview accepts the network-path consent URL //truelearners.org/webservice/trueagent/consent.php. It has not been activated before deployment. The equivalent browser destination is https://truelearners.org/webservice/trueagent/consent.php. Verify the real agent round trip after switching routing.
-
-Tests cover first-time linking, native Moodle return, service membership, returning linked identity, PKCE, discovery and per-role access with substituted Moodle services. They do not establish a live Clerk login. Restore matching backups for rollback.
+Normal Moodle and Clerk authentication, per-user role checks, native validation and installation confirmation remain in place. No production connector roundtrip using the new tool was claimed before this plugin is installed. PHP fixtures cover two valid plugins, expired and redirected links, oversized downloads, malformed ZIPs, duplicates, cleanup, preservation of earlier unrelated uploads and administrator-only access.
