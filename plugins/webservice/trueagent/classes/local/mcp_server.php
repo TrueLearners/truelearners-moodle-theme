@@ -86,7 +86,7 @@ final class mcp_server extends \webservice_base_server {
         }
         return ['result'=>[
             'protocolVersion'=>self::supports($params->protocolVersion) ? $params->protocolVersion : self::VERSION,
-            'serverInfo'=>['name'=>'truelearners-moodle', 'version'=>(string)(get_config('webservice_trueagent','version')?:'2026121810')],
+            'serverInfo'=>['name'=>'truelearners-moodle', 'version'=>(string)(get_config('webservice_trueagent','version')?:'2026121811')],
             'capabilities'=>['tools'=>(object)[]],
         ]];
     }

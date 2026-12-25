@@ -7,6 +7,23 @@ defined('MOODLE_INTERNAL') || die();
 $settings->hidden = false;
 if ($ADMIN->fulltree) {
     $tl = 'theme_truelearners';
+    $settings->add(new admin_setting_configtext("$tl/registrationheading",'Registration section heading','', 'How learning starts',PARAM_TEXT));
+    $settings->add(new admin_setting_configtext("$tl/registrationtitle1",'Registration step 1 title','', 'Choose your course',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/registrationbody1",'Registration step 1 description','', 'Explore the courses and find the subject you want to learn.',PARAM_TEXT));
+    $settings->add(new admin_setting_configtext("$tl/registrationtitle2",'Registration step 2 title','', 'Register your learner',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/registrationbody2",'Registration step 2 description','', 'Complete the registration form with your learner’s details.',PARAM_TEXT));
+    $settings->add(new admin_setting_configtext("$tl/registrationtitle3",'Registration step 3 title','', 'Sign in',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/registrationbody3",'Registration step 3 description','', 'Use your TrueLearners account to access your learning space.',PARAM_TEXT));
+    $settings->add(new admin_setting_configtext("$tl/registrationtitle4",'Registration step 4 title','', 'Meet your tutor',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/registrationbody4",'Registration step 4 description','', 'Check your course for session details and learning resources.',PARAM_TEXT));
+    $settings->add(new admin_setting_configtext("$tl/registrationtitle5",'Registration step 5 title','', 'Keep your spark going',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/registrationbody5",'Registration step 5 description','', 'Join your sessions, practise between lessons and collect Sparks.',PARAM_TEXT));
+
+    $settings->add(new admin_setting_configcheckbox("$tl/marqueeenabled",'Show sponsor image ribbon','Hidden until enabled.',0));
+    $settings->add(new admin_setting_configstoredfile("$tl/marqueeimages",'Sponsor images','Upload images in display order. Hosting storage and upload limits apply.','marquee',0,['maxfiles'=>-1,'accepted_types'=>['.png','.jpg','.jpeg','.webp']]));
+    $settings->add(new admin_setting_configtextarea("$tl/marqueelinks",'Partner destinations','One entry per line, using filename | https://partner.example/path. TrueLearners referral UTM tags are added automatically.','',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/marqueecaptions",'Optional image captions','One entry per line, using filename | description. Descriptions also provide accessible image labels.','',PARAM_TEXT));
+
     $settings->add(new admin_setting_heading("$tl/general", get_string('pluginname', $tl), get_string('settingsintro', $tl)));
     foreach (['tlhome', 'tlworkspace', 'tlmotion', 'tlglass'] as $key) {
         $settings->add(new admin_setting_configcheckbox("$tl/$key", get_string($key, $tl), '', 1));

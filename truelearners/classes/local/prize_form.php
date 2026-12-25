@@ -15,7 +15,7 @@ final class prize_form extends \moodleform {
         $m->addRule('name', null, 'required');
         $m->addElement('textarea', 'description', 'Description', ['rows'=>3]);
         $m->setType('description', PARAM_TEXT);
-        $m->addElement('text', 'price', 'Price in XP', ['type'=>'number','min'=>0,'max'=>1000000]);
+        $m->addElement('text', 'price', 'Price in Sparks', ['type'=>'number','min'=>0,'max'=>1000000]);
         $m->setType('price', PARAM_INT);
         $m->addRule('price', null, 'required');
         $m->addElement('filemanager', 'image', 'Prize image', null, self::FILES);
@@ -26,7 +26,7 @@ final class prize_form extends \moodleform {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
         if ($data['price'] < 0 || $data['price'] > 1000000) {
-            $errors['price'] = 'Enter a price between 0 and 1,000,000 XP.';
+            $errors['price'] = 'Enter a price between 0 and 1,000,000 Sparks.';
         }
         return $errors;
     }

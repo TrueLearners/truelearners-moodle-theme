@@ -45,7 +45,12 @@ final class course_map {
                 $name = format_string($cm->name, true, ['context'=>\context_module::instance($id)]);
                 $isnext = $cm->uservisible && $tracked && !$finished && $next === null;
                 $step = ['name'=>$name, 'url'=>$cm->uservisible ? $cm->url->out(false) : '',
-                    'done'=>$finished, 'next'=>$isnext, 'locked'=>!$cm->uservisible];
+                    'done'=>$finished, 'next'=>$isnext, 'locked'=>!$cm->uservisible,
+                    'icon'=>['quiz'=>'trophy','assign'=>'star','resource'=>'book','folder'=>'folder-open',
+                        'url'=>'book','page'=>'book-open','book'=>'book','forum'=>'comments','lesson'=>'route',
+                        'choice'=>'list-check','feedback'=>'comment-dots','h5pactivity'=>'puzzle-piece',
+                        'scorm'=>'puzzle-piece','lti'=>'arrow-up-right-from-square','workshop'=>'users'][$cm->modname]??'circle-play',
+                    'restriction'=>!$cm->uservisible?format_text($cm->availableinfo,FORMAT_HTML,['context'=>\context_module::instance($id),'filter'=>false]):''];
                 $steps[] = $step;
                 if ($isnext) {
                     $next = $step;

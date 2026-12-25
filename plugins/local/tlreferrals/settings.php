@@ -1,0 +1,3 @@
+<?php
+defined('MOODLE_INTERNAL') || die();
+if($hassiteconfig){$settings=new admin_settingpage('local_tlreferrals','Referral rewards');$settings->add(new admin_setting_configtext('local_tlreferrals/amount','Sparks for each learner','Awarded after active eligible enrollment.',100,PARAM_INT));$settings->add(new admin_setting_configtext('local_tlreferrals/prioritycohort','Priority enrollment cohort ID','Optional existing cohort. Configure selected course access or enrollment using this cohort in Moodle. Rewards never bypass course restrictions.',0,PARAM_INT));$ADMIN->add('localplugins',$settings);}

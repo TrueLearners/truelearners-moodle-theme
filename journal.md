@@ -59,3 +59,9 @@ Added Clerk OAuth discovery and strict JWT checks. Linked accounts retain their 
 ## 2026121810
 
 Isolated Clerk sign-in from Moodle’s AMD loader. The page retains Moodle session checks and its fallback link. Authentication responses disable caching.
+
+## Sparks and inline connections 2026121811
+
+Moved rewards and spending into an independent Sparks plugin with birthday, onboarding and annual awards. Added remembered learner accounts, referral qualification and the adapted 21st UI components, while preserving Moodle permissions and legacy URLs. Added transaction, migration, account-isolation, inline-consent and browser checks, with production-only verification limits documented.
+
+The reviewed batch now includes the supplied 21st Profile Selector and How It Works components in TrueLearners colors. Registration copy is editable and partner destinations include referral UTM tags. Account actions retain Moodle session checks and TL-Entry sign-in; referral rewards are checked using SQLite integration fixtures.

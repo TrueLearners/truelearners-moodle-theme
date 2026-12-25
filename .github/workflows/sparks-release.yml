@@ -1,0 +1,38 @@
+name: Sparks feature releases
+on:
+  push:
+    branches: [main]
+    paths: [plugins/local/tlsparks/version.php]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build production browser assets
+        run: bash scripts/build-releases.sh
+      - name: Install test runtime
+        run: npm install --no-save --prefix tests @php-wasm/node@3.1.71 @php-wasm/universal@3.1.71 @modelcontextprotocol/sdk@1.32.2
+      - name: Verify rewards and account permissions
+        run: |
+          TL_PACKAGE_OUTPUT=dist node tests/package-native.mjs
+          node tests/php-syntax.mjs
+          node tests/sparks-ledger.mjs
+          node tests/sparks-atomic.mjs
+          node tests/sparks-rules.mjs
+          node tests/sparks-migration-referrals.mjs
+          node tests/onboarding-http.mjs
+          node tests/accounts-security.mjs
+          node tests/mcp-oauth.mjs
+          node tests/mcp-clerk.mjs
+          node tests/mcp-native.mjs
+          node tests/mcp-plugin-install.mjs
+      - name: Publish installable ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create sparks-2026121811 dist/*-2026121811.zip dist/sparks-manifest.json --target "$GITHUB_SHA" --title "TrueLearners Sparks and account connections" --notes-file docs/SPARKS-RELEASE.md

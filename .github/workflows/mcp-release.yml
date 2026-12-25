@@ -1,9 +1,5 @@
 name: MCP protocol release
 on:
-  push:
-    branches: [main]
-    paths:
-      - plugins/webservice/trueagent/version.php
   workflow_dispatch:
 permissions:
   contents: write

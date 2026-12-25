@@ -12,11 +12,11 @@
         <ol>
         {{#steps}}
             <li class="{{#done}}is-complete{{/done}} {{#next}}is-next{{/next}} {{#locked}}is-locked{{/locked}}">
-                {{#url}}<a href="{{url}}">{{/url}}{{^url}}<div>{{/url}}
-                <span class="tl-map-pin" aria-hidden="true">{{#done}}✓{{/done}}{{^done}}{{#locked}}<i class="fa fa-lock"></i>{{/locked}}{{^locked}}✦{{/locked}}{{/done}}</span>
+                {{#url}}<a href="{{url}}">{{/url}}{{^url}}<details><summary>{{/url}}
+                <span class="tl-map-pin" aria-hidden="true">{{#done}}✓{{/done}}{{^done}}{{#locked}}<i class="fa fa-lock"></i>{{/locked}}{{^locked}}<i class="fa fa-{{icon}}"></i>{{/locked}}{{/done}}</span>
                 <span class="tl-map-step"><strong>{{{name}}}</strong>
-                {{#done}}<small>Complete</small>{{/done}}{{#next}}<small>Up next</small>{{/next}}{{#locked}}<small>Locked · see full course for details</small>{{/locked}}</span>
-                {{#url}}</a>{{/url}}{{^url}}</div>{{/url}}
+                {{#done}}<small>Complete</small>{{/done}}{{#next}}<small>Up next</small>{{/next}}{{#locked}}<small>View access requirements</small>{{/locked}}</span>
+                {{#url}}</a>{{/url}}{{^url}}</summary><div class="tl-map-restriction">{{{restriction}}}</div></details>{{/url}}
             </li>
         {{/steps}}
         </ol>

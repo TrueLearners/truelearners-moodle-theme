@@ -573,3 +573,21 @@ body.tl-work {background:#fbfaf3}
 .tl-calendar-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1rem;border-bottom:1px solid var(--line)}
 .tl-calendar-tabs a{display:block;padding:.6rem .85rem;color:var(--sea);text-decoration:none}
 .tl-calendar-tabs a[aria-current="page"]{box-shadow:inset 0 -3px var(--sea);font-weight:730}
+
+.tl-sponsor-ribbon{margin-block:3rem;color:#123c35}
+.tl-ribbon-viewport{overflow:hidden}
+.tl-ribbon-track{display:flex;width:max-content;animation:tl-sponsor-marquee 35s linear infinite}
+.tl-ribbon-group{display:flex;align-items:center;gap:4rem;padding-right:4rem}
+.tl-ribbon-group figure{margin:0;width:10rem;text-align:center}
+.tl-ribbon-group img{max-width:100%;height:4rem;object-fit:contain}
+.tl-ribbon-group figcaption{font-size:.85rem;margin-top:.65rem}
+.tl-ribbon-toggle{font:inherit;color:inherit;background:#fffdf5;border:1px solid #b5c9bc;border-radius:.5rem;padding:.4rem .7rem;margin-bottom:1rem}
+.tl-sponsor-ribbon:hover .tl-ribbon-track,.tl-sponsor-ribbon:focus-within .tl-ribbon-track,.tl-sponsor-ribbon[data-paused] .tl-ribbon-track{animation-play-state:paused}
+@keyframes tl-sponsor-marquee{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tl-ribbon-track{animation:none}.tl-ribbon-viewport{overflow-x:auto}.tl-ribbon-group[aria-hidden]{display:none}.tl-ribbon-toggle{display:none}}
+
+.tl-map-unit li>details{padding:1rem;border:1px solid #c5d3ca;background:rgba(255,253,245,.82);border-radius:1.1rem}
+.tl-map-unit summary{cursor:pointer;display:flex;gap:1rem;align-items:center}
+.tl-map-restriction{margin:1rem 0 0;padding-top:1rem;border-top:1px solid #c5d3ca}
+.tl-map-unit li>a{background:rgba(255,253,245,.85);backdrop-filter:blur(12px);box-shadow:inset 0 1px rgba(255,255,255,.7)}
+.tl-map-pin i{font-size:1.2rem;line-height:1}

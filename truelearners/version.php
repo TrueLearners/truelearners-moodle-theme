@@ -4,8 +4,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_truelearners';
-$plugin->version = 2026121802;
+$plugin->version = 2026121811;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 405];
-$plugin->release = '1.2.1 standalone beta for Moodle 4.5';
+$plugin->release = '1.3.0 Sparks integration for Moodle 4.5';
 $plugin->maturity = MATURITY_BETA;

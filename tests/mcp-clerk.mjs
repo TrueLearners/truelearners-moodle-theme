@@ -17,6 +17,17 @@ async function verify(token,{user=0,nonce,sesskey='fixture-session'}={}){
 }
 try{
  const good=jwt();
+ // Unlinked Clerk users reach Moodle linking from the in-flow consent page.
+ let consent=await request('consent.php',{query:'?client_id=fixture&state=preserve-me'});
+ assert.equal(consent.httpStatusCode,200,consent.text);
+ assert(consent.text.includes('data-consent="1"'));
+ let inlineChallenge=session().tlclerkchallenge;
+ assert.equal(typeof inlineChallenge.consent,'string');
+ let first=await verify(good,{nonce:inlineChallenge.nonce});
+ assert.equal(first.httpStatusCode,200,first.text);
+ assert(json(first).url.endsWith('/clerk/link.php'));
+ assert.equal(typeof session().tlclerkproof.consent,'string');
+
  for(const bad of [jwt({iss:'https://attacker.invalid'}),jwt({azp:'https://attacker.invalid'}),jwt({exp:1}),jwt({iat:Math.floor(Date.now()/1000)+120}),jwt({nbf:Math.floor(Date.now()/1000)+120}),jwt({sid:''}),jwt({sts:'pending'}),jwt({exp:Math.floor(Date.now()/1000)+3600}),jwt({}, {alg:'none'}),good.slice(0,-5)+'wrong']){const response=await verify(bad);assert.equal(response.httpStatusCode,400,'Rejected claims '+Buffer.from(bad.split('.')[1],'base64url').toString()+': '+response.text);}
  assert.equal((await verify(good,{nonce:'f'.repeat(64)})).httpStatusCode,400);
  assert.equal((await verify(good,{sesskey:'bad'})).httpStatusCode,400);
@@ -57,5 +68,22 @@ try{
  await verify(jwt({sub:'user_another'}),{user:2});const replacement=session().tlclerkproof.nonce;
  assert((await request('clerk/link.php',{user:2,method:'POST',body:new URLSearchParams({sesskey:'fixture-session',nonce:replacement}).toString()})).httpStatusCode>=400);
  assert.equal(JSON.parse(php.readFileAsText('/links.json'))[0].clerkid,'user_clerk1');
+ // A first-time agent connection links the two accounts before Clerk consent.
+ let inlinePage=await request('consent.php',{query:'?client_id=fixture&state=inline-state'});
+ assert.equal(inlinePage.httpStatusCode,200,inlinePage.text);
+ const inlineNonce=session().tlclerkchallenge.nonce;
+ const inlineVerify=await verify(jwt({sub:'user_inline'}),{nonce:inlineNonce});
+ assert.equal(inlineVerify.httpStatusCode,200,inlineVerify.text);
+ assert(session().tlclerkproof.consent.includes('inline-state'));
+ await request('clerk/link.php',{user:4});
+ const inlineProof=session().tlclerkproof.nonce;
+ const inlineReturn=location(await request('clerk/link.php',{user:4,method:'POST',body:new URLSearchParams({sesskey:'fixture-session',nonce:inlineProof}).toString()}));
+ assert.equal(inlineReturn.pathname,'/webservice/trueagent/consent.php');
+ assert.equal(inlineReturn.searchParams.get('state'),'inline-state');
+ assert.equal(JSON.parse(php.readFileAsText('/member.json')).userid,4);
+ // The returning Clerk account can consent without changing a different active Moodle browser account.
+ await request('consent.php',{query:'?client_id=fixture&state=returning',user:3});
+ const returning=await verify(jwt({sub:'user_inline'}),{nonce:session().tlclerkchallenge.nonce,user:3});
+ assert.equal(json(returning).linked,true);
  console.log('PASS: actual PHP JWT RS256 verification; tampered signature, issuer, azp, exp, iat, nbf, inactive sessions and excessive lifetime rejection; CSRF and single-use nonce; both-identity explicit linking; no email/role matching; cross-account/replay denial; linked sign-in; native Moodle fallback; Clerk-bound OAuth issuance; own-only connection view; unlink immediately blocks access/refresh and re-link cannot revive them; unique account mapping.');
 }finally{await handler[Symbol.asyncDispose]();}

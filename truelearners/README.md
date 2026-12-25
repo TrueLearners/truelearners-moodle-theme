@@ -1,3 +1,9 @@
+# TrueLearners theme · Sparks integration
+
+Version 2026121811 keeps a standalone Moodle 4.5 theme with no parent themes. Sponsor ribbon settings start hidden and allow multiple image uploads with optional descriptions. Course paths retain native availability checks and show different icons for quizzes, resources, assignments and other activity types.
+
+When local_tlsparks is installed, existing theme shop and leaderboard URLs forward to the independent plugin. This retains course tabs and existing links. Install this theme before the Sparks migration. The older built-in reward implementation below remains a fallback only while the new plugin is absent.
+
 # TrueLearners standalone theme for Moodle 4.5
 
 Version 2026121802 · staging beta · component theme_truelearners
@@ -52,7 +58,7 @@ The homepage pins a single illustrated mission scene. Native scrolling moves the
 
 ### Student leaderboard, stamps and practice notebook
 
-The Leaderboard tab opens a course selector. Rankings use active enrolments with a student role in that course, exclude site admins and course staff with grading or activity-management permissions, and respect separate groups. Each completed or passed tracked activity contributes 10 XP. Reopening an activity or changing enrolment can change the displayed total. Spending affects the available balance only. The Shop tab opens the catalog even before a course is selected. Site administration → Appearance → Themes → TrueLearners prize catalog lets administrators upload an image and set a name, description, XP price and availability. New catalogs are empty. Withdrawing a prize preserves existing inventory. Students spend XP from the selected course and keep prizes on their account. Tutors with the Moodle grading capability can select an eligible student in their course to view inventory across courses, award a free prize, or mark one used. Redeeming removes one unit and does not refund XP. Legacy stamp expenditure is retained in its original course balance.
+The Leaderboard tab opens a course selector. Rankings use active enrolments with a student role in that course, exclude site admins and course staff with grading or activity-management permissions, and respect separate groups. Each completed or passed tracked activity contributes 10 Sparks. Reopening an activity or changing enrolment can change the displayed total. Spending affects the available balance only. The Shop tab opens the catalog even before a course is selected. Site administration → Appearance → Themes → TrueLearners prize catalog lets administrators upload an image and set a name, description, Sparks price and availability. New catalogs are empty. Withdrawing a prize preserves existing inventory. Students spend Sparks from the selected course and keep prizes on their account. Tutors with the Moodle grading capability can select an eligible student in their course to view inventory across courses, award a free prize, or mark one used. Redeeming removes one unit and does not refund Sparks. Legacy stamp expenditure is retained in its original course balance.
 
 The practice notebook uses the native Moodle editor. Sites using TinyMCE with Moodle's AI editor placement, appropriate capabilities and a configured text provider can generate practice questions inside the editor. The theme supplies no provider credentials. The notebook is a scratchpad.
 

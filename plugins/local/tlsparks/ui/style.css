@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind utilities;
+[data-sparks-ui]{--spark-paper:#fffdf5;--spark-ink:#123c35;--spark-teal:#006653;color:var(--spark-ink);font:1rem/1.6 system-ui;max-width:100%;margin-block:1.5rem}
+[data-sparks-ui] *{box-sizing:border-box}[data-sparks-ui] img{max-width:100%}[data-sparks-ui] svg{flex-shrink:0}
+.spark-button{background:#006653;color:#fffdf5;border:1px solid #006653;border-radius:.75rem;padding:.7rem 1rem;font:inherit;cursor:pointer}
+.spark-gift{max-width:30rem;margin:auto;text-align:center;padding:2rem;border:1px solid #fff;border-radius:1.5rem;background:rgba(255,253,245,.85);box-shadow:0 15px 55px #003e2920;backdrop-filter:blur(16px)}
+.spark-gift svg{margin:auto;color:#c26424}.spark-gift h2{font:700 2rem Georgia}
+.spark-chart{border:1px solid #bfd0c5;border-radius:1.2rem;padding:1.3rem;background:#f6faf6}.spark-chart svg{display:block;width:100%;height:auto}.spark-chart-heading{display:flex;gap:.6rem;align-items:center;font-weight:650}.spark-chart-heading svg{width:1.3rem;height:1.3rem}.spark-chart p{font-size:.85rem;color:#526c62}
+
+[data-sparks-ui] .border{border-style:solid;border-color:#bfd0c5}
+
+.spark-dialog-overlay{position:fixed;inset:0;z-index:10040;background:#003f3450;backdrop-filter:blur(5px)}.spark-dialog-content{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10050;max-height:calc(100vh - 4rem);overflow:auto;font:1rem/1.6 system-ui}.spark-dialog-close{position:absolute;right:.7rem;top:.7rem;border:0!important;padding:.35rem!important;background:transparent!important}.spark-dialog-footer{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}.spark-dialog-footer .spark-button{display:flex;align-items:center;gap:.4rem}.spark-dialog-description{color:#526c62}.spark-marquee{overflow:hidden;width:100%}.spark-marquee-track{display:flex;width:max-content;animation:spark-marquee var(--duration,30s) linear infinite}.spark-marquee-track>div{display:flex;flex-shrink:0}.spark-marquee.pause-on-hover:hover .spark-marquee-track{animation-play-state:paused}@keyframes spark-marquee{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.spark-marquee-track{animation:none}.spark-marquee-track>[aria-hidden]{display:none}.spark-dialog-overlay{backdrop-filter:none}}
+
+[data-sparks-ui=profiles]{background:linear-gradient(125deg,#fffdf5b8,#edf4ee99);border-radius:1.5rem;backdrop-filter:blur(18px)}[data-sparks-ui=profiles] button{border:1px solid #ffffffb0;box-shadow:inset 0 1px 2px #fff,0 8px 24px #123c3514;padding:0}[data-sparks-ui=profiles] button:focus-visible{outline:3px solid #a95818;outline-offset:5px}[data-sparks-ui=profiles] img{width:100%;height:100%;object-fit:cover}[data-sparks-ui=registration]{overflow:hidden}[data-sparks-ui=registration] h3{color:#123c35}[data-sparks-ui=registration] p{color:#476459}[data-sparks-ui=registration] .font-handwriting{font-family:Georgia,serif}.tl-registration>h2{text-align:center;color:#123c35;font-size:clamp(2rem,5vw,3.3rem);margin:3rem 0 1rem}
+@media(prefers-reduced-motion:reduce){[data-sparks-ui=profiles] button,[data-sparks-ui=registration] *{transition:none!important;animation:none!important}}
+
+[data-sparks-ui=registration] svg{display:block}[data-sparks-ui=registration] .bg-\[\#e9f3e9\]\/80{background-color:#e9f3e9cc}[data-sparks-ui=registration] .text-\[\#006653\]{color:#006653}[data-sparks-ui=registration] .border-\[\#b7cdb8\]{border-color:#b7cdb8}

@@ -1,0 +1,3 @@
+import React,{useEffect} from 'react';import {createRoot} from 'react-dom/client';import {MotionConfig} from 'framer-motion';import HowItWorks from './components/ui/how-it-works';
+function Registration({host,data}:{host:HTMLElement,data:any}){useEffect(()=>{const fallback=host.nextElementSibling;if(fallback instanceof HTMLElement&&fallback.dataset.sparkFallback==='registration')fallback.hidden=true;},[host]);return <MotionConfig reducedMotion="user"><HowItWorks features={data.features}/></MotionConfig>;}
+for(const host of document.querySelectorAll<HTMLElement>('[data-sparks-ui=registration]')){try{const data=JSON.parse(host.dataset.props||'{}');createRoot(host).render(<Registration host={host} data={data}/>);}catch{}}

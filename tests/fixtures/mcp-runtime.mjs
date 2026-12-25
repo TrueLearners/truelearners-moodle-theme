@@ -44,7 +44,7 @@ function complete_user_login($u){$GLOBALS['USER']=$u;file_put_contents('/logged-
 function userdate($t){return gmdate('Y-m-d H:i:s',$t);}
 function isguestuser(){return empty($GLOBALS['USER']->id);}
 function has_capability($cap,$ctx,$u=null){$state=file_exists('/account.json')?json_decode(file_get_contents('/account.json')):(object)[];return empty($state->denied)&&($u??$GLOBALS['USER'])->id>0;}
-function require_capability($cap,$ctx){if($GLOBALS['USER']->id!==1)throw new moodle_exception('Admin only');}
+function require_capability($cap,$ctx){if($cap==='webservice/trueagent:use'&&has_capability($cap,$ctx))return;if($GLOBALS['USER']->id!==1)throw new moodle_exception('Admin only');}
 function require_login(...$x){if(isguestuser()){header('Location: https://moodle.invalid/login/index.php?return='.urlencode($GLOBALS['PAGE']->url->out(false)),true,303);exit;}}
 function require_sesskey(){if(optional_param('sesskey','',1)!=='fixture-session')throw new moodle_exception('Bad session');}
 function sesskey(){return 'fixture-session';}function fullname($u){return $u->firstname.' '.$u->lastname;}
@@ -78,7 +78,7 @@ for(const f of fs.readdirSync(root+'/tests/fixtures/php-jwt').filter(f=>f.endsWi
 php.writeFile('/www/clerk-identity.php',fs.readFileSync(root+'/plugins/webservice/trueagent/classes/local/clerk_identity.php'));
 php.writeFile('/www/oauth.php',fs.readFileSync(root+'/plugins/webservice/trueagent/classes/local/oauth.php'));
 php.mkdir('/www/webservice/trueagent/clerk');
-for(const f of ['clerk.php','account.php','clerk/verify.php','clerk/link.php','clerk/unlink.php'])php.writeFile('/www/webservice/trueagent/'+f,fs.readFileSync(root+'/plugins/webservice/trueagent/'+f));
+for(const f of ['consent.php','clerk.php','account.php','clerk/verify.php','clerk/link.php','clerk/unlink.php'])php.writeFile('/www/webservice/trueagent/'+f,fs.readFileSync(root+'/plugins/webservice/trueagent/'+f));
 for(const file of ['authorize.php','metadata.php','token.php','register.php','clients.php'])php.writeFile('/www/webservice/trueagent/'+file,fs.readFileSync(root+'/plugins/webservice/trueagent/'+file));
 const handler=new PHPRequestHandler({php,documentRoot:'/www',absoluteUrl:'https://moodle.invalid',cookieStore:false});
 const request=(file,{query='',user=0,body,method='GET'}={})=>handler.request({url:'/webservice/trueagent/'+file+query,method,headers:{'X-User':String(user),...(body?{'Content-Type':typeof body==='string'?'application/x-www-form-urlencoded':'application/json'}:{})},...(body?{body:new TextEncoder().encode(typeof body==='string'?body:JSON.stringify(body))}:{})});

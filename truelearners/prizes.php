@@ -1,6 +1,8 @@
 <?php
 // SPDX-License-Identifier: GPL-3.0-or-later
 require_once(__DIR__.'/../../config.php');
+if(class_exists('\\local_tlsparks\\local\\ledger')){redirect(new moodle_url('/local/tlsparks/prizes.php',['course'=>optional_param('course',0,PARAM_INT),'shop'=>optional_param('shop',0,PARAM_BOOL),'id'=>optional_param('id',0,PARAM_INT)]));}
+
 require_once($CFG->libdir.'/adminlib.php');
 require_once($CFG->libdir.'/filelib.php');
 admin_externalpage_setup('theme_truelearners_prizes');
@@ -37,7 +39,7 @@ $form->set_data($item);
 echo $OUTPUT->header(), '<main class="tl-prizes"><h2>Prize catalog</h2>';
 foreach ((array)get_config('theme_truelearners') as $key=>$value) {
     if (str_starts_with($key, 'prize_') && ($prize = json_decode($value))) {
-        echo html_writer::link(new moodle_url($base, ['id'=>$prize->id]), s($prize->name).' · '.$prize->price.' XP'),
+        echo html_writer::link(new moodle_url($base, ['id'=>$prize->id]), s($prize->name).' · '.$prize->price.' Sparks'),
             $prize->active ? '' : ' (withdrawn)', '<br>';
     }
 }

@@ -20,6 +20,7 @@ function theme_truelearners_page_init(moodle_page $page) {
         return;
     }
     if ($layout === 'frontpage' && \theme_truelearners\local\design::usehome($page)) {
+        $page->requires->js('/theme/truelearners/assets/sponsor-ribbon.js');
         $mode = 'home';
     } else if ($script === '/theme/truelearners/view.php') {
         $mode = 'custom';
@@ -37,6 +38,12 @@ function theme_truelearners_page_init(moodle_page $page) {
 }
 
 function theme_truelearners_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    if ($context->contextlevel===CONTEXT_SYSTEM && $filearea==='marquee' && count($args)===2 && get_config('theme_truelearners','marqueeenabled')) {
+        [$id,$name]=$args;
+        $file=get_file_storage()->get_file($context->id,'theme_truelearners','marquee',(int)$id,'/',$name);
+        if (!$file || !$file->is_valid_image()) return false;
+        send_stored_file($file,3600,0,false,$options);
+    }
     if ($context->contextlevel !== CONTEXT_SYSTEM || $filearea !== 'prize' || count($args) !== 2) {
         return false;
     }

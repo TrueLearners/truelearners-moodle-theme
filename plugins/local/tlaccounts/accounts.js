@@ -1,0 +1,1 @@
+(()=>{const d=document.querySelector('.tl-account-dialog');if(!d||typeof d.showModal!=='function')return;d.removeAttribute('open');d.showModal();d.addEventListener('close',()=>{location.assign(new URL('../../my/',location.href).href);});})();

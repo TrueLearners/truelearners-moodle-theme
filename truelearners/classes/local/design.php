@@ -29,7 +29,7 @@ final class design {
         if ($mode !== 'team' && ($s->tlmotion ?? true)) {
             $page->add_body_class('tl-motion');
         }
-        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121802]));
+        $page->requires->css(new \moodle_url('/theme/truelearners/assets/site.css', ['v'=>2026121811]));
         // No module loader or React dependency for scrolling and guest popup resilience.
         $page->requires->js('/theme/truelearners/assets/shell.js');
         if ($mode !== 'team') {
@@ -37,6 +37,8 @@ final class design {
             if ($mode === 'home') {
                 $page->requires->js_call_amd('theme_truelearners/public-lazy', 'init');
                 $page->requires->js_call_amd('theme_truelearners/home-widgets', 'init');
+                $page->requires->css(new \moodle_url('/theme/truelearners/assets/registration.css'));
+                $page->requires->js('/theme/truelearners/assets/registration.js');
             }
         }
     }
@@ -44,6 +46,14 @@ final class design {
     public static function home(\moodle_page $page): array {
         $settings = $page->theme->settings;
         $legacy = self::content();
+        $features=[];
+        $features[]=['title'=>get_config('theme_truelearners','registrationtitle1')?:'Choose your course','description'=>get_config('theme_truelearners','registrationbody1')?:'Explore the courses and find the subject you want to learn.','colors'=>['bg'=>'bg-[#e9f3e9]/80','text'=>'text-[#006653]','border'=>'border-[#b7cdb8]']];
+        $features[]=['title'=>get_config('theme_truelearners','registrationtitle2')?:'Register your learner','description'=>get_config('theme_truelearners','registrationbody2')?:'Complete the registration form with your learner’s details.','colors'=>['bg'=>'bg-[#e9f3e9]/80','text'=>'text-[#006653]','border'=>'border-[#b7cdb8]']];
+        $features[]=['title'=>get_config('theme_truelearners','registrationtitle3')?:'Sign in','description'=>get_config('theme_truelearners','registrationbody3')?:'Use your TrueLearners account to access your learning space.','colors'=>['bg'=>'bg-[#e9f3e9]/80','text'=>'text-[#006653]','border'=>'border-[#b7cdb8]']];
+        $features[]=['title'=>get_config('theme_truelearners','registrationtitle4')?:'Meet your tutor','description'=>get_config('theme_truelearners','registrationbody4')?:'Check your course for session details and learning resources.','colors'=>['bg'=>'bg-[#e9f3e9]/80','text'=>'text-[#006653]','border'=>'border-[#b7cdb8]']];
+        $features[]=['title'=>get_config('theme_truelearners','registrationtitle5')?:'Keep your spark going','description'=>get_config('theme_truelearners','registrationbody5')?:'Join your sessions, practise between lessons and collect Sparks.','colors'=>['bg'=>'bg-[#e9f3e9]/80','text'=>'text-[#006653]','border'=>'border-[#b7cdb8]']];
+        $legacy['registrationheading']=get_config('theme_truelearners','registrationheading')?:'How learning starts';
+        $legacy['registrationprops']=json_encode(['features'=>$features]);$legacy['registrationsteps']=$features;
         return [
             'firstline' => $settings->tlheadline ?? 'Big dreams.',
             'secondline' => $settings->tlhighlight ?? 'Zero tuition.',
@@ -53,7 +63,7 @@ final class design {
             'tunnelassets' => (new \moodle_url('/theme/truelearners/assets'))->out(false),
             'book' => (new \moodle_url('/theme/truelearners/assets/book.webp'))->out(false),
             'links' => pages::links(),
-        ] + $legacy + home_layout::output();
+        ] + $legacy + home_layout::output() + sponsor_ribbon::data();
     }
 
     // Read content fields only. No parent config, renderers or inherited templates.

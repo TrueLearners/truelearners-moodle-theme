@@ -1,0 +1,3 @@
+import * as React from 'react';import {cn} from '@/lib/utils';
+export interface MarqueeProps extends React.HTMLAttributes<HTMLDivElement>{children:React.ReactNode;pauseOnHover?:boolean;direction?:'left'|'right';speed?:number;}
+export function Marquee({children,pauseOnHover=false,direction='left',speed=30,className,...props}:MarqueeProps){return <div className={cn('spark-marquee',pauseOnHover&&'pause-on-hover',className)} {...props}><div className="spark-marquee-track" style={{'--duration':`${Math.max(1,speed)}s`,animationDirection:direction==='right'?'reverse':'normal'} as React.CSSProperties}><div>{children}</div><div aria-hidden>{children}</div></div></div>;}

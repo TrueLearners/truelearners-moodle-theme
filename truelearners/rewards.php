@@ -1,6 +1,8 @@
 <?php
 // SPDX-License-Identifier: GPL-3.0-or-later
 require_once(__DIR__ . '/../../config.php');
+if(class_exists('\\local_tlsparks\\local\\ledger')){redirect(new moodle_url('/local/tlsparks/rewards.php',['course'=>optional_param('course',0,PARAM_INT),'shop'=>optional_param('shop',0,PARAM_BOOL),'id'=>optional_param('id',0,PARAM_INT)]));}
+
 require_once($CFG->libdir . '/enrollib.php');
 require_login();
 if (isguestuser()) {
@@ -69,9 +71,9 @@ foreach ($courses as $c) {
 }
 echo $OUTPUT->single_select(new moodle_url('/theme/truelearners/rewards.php'), 'course', $options, $courseid);
 if ($courseid) {
-    echo '<p>Each completed or passed activity earns 10 XP. Spending XP keeps your ranking intact.</p><ol>';
+    echo '<p>Each completed or passed activity earns 10 Sparks. Spending Sparks keeps your ranking intact.</p><ol>';
     foreach ($rows as $row) {
-        echo '<li>', s($row->firstname), ' <strong>', 10 * $row->completed, ' XP</strong></li>';
+        echo '<li>', s($row->firstname), ' <strong>', 10 * $row->completed, ' Sparks</strong></li>';
     }
     echo '</ol>';
     if (!$rows) {

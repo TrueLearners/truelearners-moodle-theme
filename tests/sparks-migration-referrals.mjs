@@ -1,0 +1,22 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {PHP} from '@php-wasm/universal';import {loadNodeRuntime} from '@php-wasm/node';
+const php=new PHP(await loadNodeRuntime('8.3',{emscriptenOptions:{processId:8}}));
+php.writeFile('/bootstrap.php',fs.readFileSync('tests/fixtures/sparks-sqlite.php'));
+for(const [name,path] of [['ledger','plugins/local/tlsparks/classes/local/ledger.php'],['awards','plugins/local/tlsparks/classes/local/awards.php'],['referrals','plugins/local/tlreferrals/classes/local/referrals.php']])php.writeFile('/'+name+'.php',fs.readFileSync(path));
+const r=await php.run({code:String.raw`<?php
+require '/bootstrap.php';require '/ledger.php';require '/awards.php';require '/referrals.php';
+use local_tlsparks\local\ledger;use local_tlsparks\local\awards;use local_tlreferrals\local\referrals;
+$DB->db->exec("INSERT INTO user(id,email)VALUES(5,'one@example.invalid'),(8,'two@example.invalid'),(10,'staff@example.invalid');INSERT INTO role VALUES(1,'student'),(2,'editingteacher');INSERT INTO role_assignments VALUES(1,5,1),(2,8,1),(3,10,2);INSERT INTO course VALUES(2,1);INSERT INTO enrol VALUES(2,2,0);INSERT INTO course_modules(id,course)VALUES(11,2),(12,2);INSERT INTO course_modules_completion VALUES(1,5,11,1),(2,5,12,2)");
+set_user_preference('tlprize_2_4',json_encode(['qty'=>1,'spent'=>10]),5);awards::synchronize(5);
+if(ledger::balance(5)!==10)throw new Exception('Historic spend not migrated');
+set_user_preference('tlprize_2_4',json_encode(['qty'=>2,'spent'=>20]),5);awards::synchronize(5);if(ledger::balance(5)!==10)throw new Exception('Later spending was re-imported');
+$DB->db->exec('UPDATE course_modules_completion SET completionstate=0 WHERE id=1');awards::synchronize(5);if(ledger::balance(5)!==10)throw new Exception('Award lost after reopening');
+$code=referrals::code(5);if(referrals::owner($code)!==5||referrals::owner('not-a-code'))throw new Exception('Referral code resolution');
+$SESSION->tlreferral=(object)['code'=>$code,'expires'=>time()+60];referrals::registered(new \core\event\user_created(8));if((int)get_user_preferences('local_tlreferrals_inviter',0,8)!==5)throw new Exception('Signup attribution');
+if(referrals::qualify(8)||ledger::balance(8)!==0)throw new Exception('Rewarded before enrollment');
+$DB->db->exec('INSERT INTO user_enrolments VALUES(1,8,2,0,0,0)');if(!referrals::qualify(8))throw new Exception('Eligible enrollment rejected');
+if(ledger::balance(5)!==110||ledger::balance(8)!==100)throw new Exception('Both rewards missing');referrals::qualify(8);if(ledger::balance(8)!==100)throw new Exception('Duplicate referral');
+if(!(int)get_user_preferences('local_tlreferrals_priority',0,8)||!(int)get_user_preferences('local_tlreferrals_priority',0,5))throw new Exception('Priority entitlement missing');
+set_user_preference('local_tlreferrals_inviter',5,5);if(referrals::qualify(5))throw new Exception('Self-referral');
+if(awards::eligible(10))throw new Exception('Teacher eligible');$DB->db->exec('INSERT INTO role_assignments VALUES(4,10,1)');if(awards::eligible(10))throw new Exception('Mixed staff role eligible');
+echo 'PASS real SQLite migration: historic spend, no repeat import, retained completion awards; referrals require enrollment, award both learners once, record priority and reject self/staff rewards';
+`});assert.equal(r.errors,'');assert.equal(r.exitCode,0,r.text);console.log(r.text);php.exit();
