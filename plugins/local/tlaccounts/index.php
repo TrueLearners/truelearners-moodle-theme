@@ -1,11 +1,13 @@
 <?php
 require_once(__DIR__.'/../../config.php');
+if(optional_param('overlay',0,PARAM_BOOL)){$PAGE->set_pagelayout('embedded');$PAGE->requires->js(new moodle_url('/local/tlsparks/assets/overlay-frame.js',['v'=>2026121813]));}
+
 require_login(null,false);if(isguestuser()||!is_https())throw new require_login_exception();
 \local_tlaccounts\local\accounts::remember((int)$USER->id);
-$PAGE->set_context(context_system::instance());$PAGE->set_url('/local/tlaccounts/index.php');$PAGE->set_title('Your learning accounts');$PAGE->set_heading('Your learning accounts');
+$PAGE->set_context(context_system::instance());$PAGE->set_url('/local/tlaccounts/index.php',optional_param('overlay',0,PARAM_BOOL)?['overlay'=>1]:[]);$PAGE->set_title('Your learning accounts');$PAGE->set_heading('Your learning accounts');
 if($_SERVER['REQUEST_METHOD']==='POST'){
  require_sesskey();$action=required_param('action',PARAM_ALPHA);
- if($action==='add'){$SESSION->tladdingaccount=true;require_logout();$SESSION->wantsurl=(new moodle_url('/local/tlaccounts/index.php'))->out(false);redirect(new moodle_url(is_dir($CFG->dirroot.'/local/tlentry')?'/local/tlentry/index.php':'/login/index.php'));}
+ if($action==='add'){$SESSION->tladdingaccount=true;require_logout();$SESSION->wantsurl=(new moodle_url('/my/'))->out(false);redirect(new moodle_url(is_dir($CFG->dirroot.'/local/tlentry')?'/local/tlentry/index.php':'/login/index.php'));}
  if($action==='switch'){\local_tlaccounts\local\accounts::switchto(required_param('userid',PARAM_INT));redirect(new moodle_url('/my/'));}
  if($action==='forget'){$rows=\local_tlaccounts\local\accounts::records();unset($rows[required_param('userid',PARAM_INT)]);set_config(\local_tlaccounts\local\accounts::key(),json_encode($rows),'local_tlaccounts');redirect($PAGE->url);}
 }

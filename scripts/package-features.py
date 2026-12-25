@@ -5,7 +5,7 @@ import re, hashlib, json, os
 root=Path(__file__).resolve().parent.parent
 output=Path(os.environ.get('TL_PACKAGE_OUTPUT',str(root/'dist')))
 output.mkdir(parents=True,exist_ok=True)
-packages=[('theme',root/'truelearners'),('local',root/'plugins/local/tlsparks'),('local',root/'plugins/local/tlaccounts'),('local',root/'plugins/local/tlreferrals'),('webservice',root/'plugins/webservice/trueagent')]
+packages=[('theme',root/'truelearners'),('local',root/'plugins/local/tlsparks'),('local',root/'plugins/local/tlaccounts'),('local',root/'plugins/local/tlreferrals'),('webservice',root/'plugins/webservice/trueagent'),('repository',root/'plugins/repository/tlgithub')]
 manifest=[]
 for kind,source in packages:
     version=re.search(r'\$plugin->version\s*=\s*(\d+)',(source/'version.php').read_text()).group(1)

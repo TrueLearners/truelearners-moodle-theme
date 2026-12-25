@@ -1,0 +1,19 @@
+# GitHub releases repository for Moodle 4.5
+
+Adds **GitHub releases** to Moodle's native file picker. Connect each Moodle user to their own GitHub account, browse accessible repositories and release ZIP assets, and import a ZIP into the normal draft-file area. Selecting an archive does not install it. Moodle's plugin installer still validates and confirms installation separately.
+
+## One-time setup
+
+1. Install repository_tlgithub and enable **GitHub releases** under Site administration → Plugins → Repositories → Manage repositories.
+2. Register a GitHub App owned by TrueLearners. Enable Device flow; grant only read access to Contents and Metadata. Install the app for the repositories you want available. Add the app's client ID in the Moodle repository settings. This plugin does not need a client secret for device flow.
+3. In a Moodle file picker, select GitHub releases → Connect GitHub. Open GitHub's device page, enter the displayed code and select the TL GitHub account. Return and check the connection. The file picker refreshes after authorization.
+4. Browse repository → release ZIP. Downloads are copied into Moodle, with a 50 MiB limit. Account permissions, GitHub App installation access and organization approval continue to apply.
+
+Manager/admin access is enabled by default. Grant repository/tlgithub:view through Moodle roles if other users need it. Tokens are isolated per Moodle user and encrypted using Moodle's core Sodium encryption. Expiring device tokens refresh automatically; revoked or invalid tokens require reconnection. Disconnect clears the local connection; GitHub's app settings can revoke authorization itself.
+
+Downloads use GitHub's authenticated asset API, then follow only a validated, DNS-pinned GitHub asset-host redirect without forwarding the authorization header. ZIP size and available SHA-256 metadata are checked. Failures remove the partial file and show an abort message. The GitHub API is only read through this plugin; no repository changes are sent.
+
+Device/refresh flow: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps
+Moodle repository API: https://moodledev.io/docs/4.5/apis/plugintypes/repository
+
+Local tests substitute HTTP and token encryption because the local PHP-WASM runtime lacks Sodium. GitHub Actions additionally runs Moodle's actual encryption implementation under native PHP with Sodium. Live authorization requires your GitHub App configuration and is not claimed as tested before setup.

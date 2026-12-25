@@ -1,5 +1,7 @@
 <?php
 require_once(__DIR__.'/../../config.php');
+if(optional_param('overlay',0,PARAM_BOOL)){$PAGE->set_pagelayout('embedded');$PAGE->requires->js(new moodle_url('/local/tlsparks/assets/overlay-frame.js',['v'=>2026121813]));}
+
 $code=optional_param('code','',PARAM_ALPHANUM);
 $PAGE->set_context(context_system::instance());$PAGE->set_url('/local/tlreferrals/index.php');
 $PAGE->set_title('Learn with a friend');$PAGE->set_heading('Learn with a friend');

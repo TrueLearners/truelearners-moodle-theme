@@ -574,20 +574,16 @@ body.tl-work {background:#fbfaf3}
 .tl-calendar-tabs a{display:block;padding:.6rem .85rem;color:var(--sea);text-decoration:none}
 .tl-calendar-tabs a[aria-current="page"]{box-shadow:inset 0 -3px var(--sea);font-weight:730}
 
-.tl-sponsor-ribbon{margin-block:3rem;color:#123c35}
-.tl-ribbon-viewport{overflow:hidden}
-.tl-ribbon-track{display:flex;width:max-content;animation:tl-sponsor-marquee 35s linear infinite}
-.tl-ribbon-group{display:flex;align-items:center;gap:4rem;padding-right:4rem}
-.tl-ribbon-group figure{margin:0;width:10rem;text-align:center}
-.tl-ribbon-group img{max-width:100%;height:4rem;object-fit:contain}
-.tl-ribbon-group figcaption{font-size:.85rem;margin-top:.65rem}
-.tl-ribbon-toggle{font:inherit;color:inherit;background:#fffdf5;border:1px solid #b5c9bc;border-radius:.5rem;padding:.4rem .7rem;margin-bottom:1rem}
-.tl-sponsor-ribbon:hover .tl-ribbon-track,.tl-sponsor-ribbon:focus-within .tl-ribbon-track,.tl-sponsor-ribbon[data-paused] .tl-ribbon-track{animation-play-state:paused}
-@keyframes tl-sponsor-marquee{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.tl-ribbon-track{animation:none}.tl-ribbon-viewport{overflow-x:auto}.tl-ribbon-group[aria-hidden]{display:none}.tl-ribbon-toggle{display:none}}
+.tl-sponsor-ribbon{position:relative;width:100vw;max-width:none;margin:0 calc((100% - 100vw)/2) 2rem;padding:1.7rem 0;color:#123c35;border-block:1px solid #d5dfd4;background:#fffdf5}
+.tl-ribbon-viewport{width:100%;overflow:hidden}.tl-ribbon-track{display:flex;width:max-content;animation:none}.tl-sponsor-ribbon[data-ready] .tl-ribbon-track{animation:tl-sponsor-marquee var(--tl-ribbon-duration,35s) linear infinite}.tl-ribbon-group{display:flex;flex:none;align-items:center;gap:4rem;padding-right:4rem}.tl-ribbon-group figure{flex:none;margin:0;width:11rem;text-align:center}.tl-ribbon-group a{display:flex;flex-direction:column;align-items:center;color:#123c35;text-decoration:none}.tl-ribbon-group img{width:160px;max-width:100%;height:64px;object-fit:contain}.tl-ribbon-group strong{display:block;font-size:1rem;margin-top:.3rem}.tl-ribbon-group figcaption{font-size:.85rem;margin-top:.35rem;color:#526c62}.tl-sponsor-ribbon:hover .tl-ribbon-track,.tl-sponsor-ribbon:focus-within .tl-ribbon-track{animation-play-state:paused}
+@keyframes tl-sponsor-marquee{to{transform:translateX(var(--tl-ribbon-distance,-50%))}}
+@media(prefers-reduced-motion:reduce){.tl-sponsor-ribbon[data-ready] .tl-ribbon-track{animation:none}.tl-ribbon-viewport{overflow-x:auto}.tl-ribbon-group[aria-hidden],.tl-ribbon-group>[aria-hidden]{display:none}}
+.tl-account-overlay{width:min(72rem,calc(100vw - 2rem));height:min(82vh,60rem);max-height:calc(100dvh - 2rem);padding:0;border:1px solid #ffffffb8;border-radius:1.6rem;color:#123c35;background:#fffdf5dd;backdrop-filter:blur(24px) saturate(1.3);box-shadow:0 24px 100px #073b3344;overflow:hidden}.tl-account-overlay::backdrop{background:#0c302e55;backdrop-filter:blur(9px)}.tl-account-overlay>header{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;border-bottom:1px solid #bfd0c5}.tl-account-overlay h2{font:650 1.2rem/1.4 system-ui;margin:0}.tl-account-overlay button{border:1px solid #b7cbbd;background:#ffffff80;color:inherit;border-radius:50%;width:2.5rem;height:2.5rem;font-size:1.5rem;cursor:pointer}.tl-account-overlay iframe{display:block;border:0;width:100%;height:calc(100% - 4.2rem);background:transparent}
 
 .tl-map-unit li>details{padding:1rem;border:1px solid #c5d3ca;background:rgba(255,253,245,.82);border-radius:1.1rem}
 .tl-map-unit summary{cursor:pointer;display:flex;gap:1rem;align-items:center}
 .tl-map-restriction{margin:1rem 0 0;padding-top:1rem;border-top:1px solid #c5d3ca}
 .tl-map-unit li>a{background:rgba(255,253,245,.85);backdrop-filter:blur(12px);box-shadow:inset 0 1px rgba(255,255,255,.7)}
 .tl-map-pin i{font-size:1.2rem;line-height:1}
+
+.tl-account-overlay[data-kind=referral]{width:min(38rem,calc(100vw - 2rem));height:min(90dvh,58rem)}.tl-account-overlay button:focus-visible{outline:3px solid #a95c1d;outline-offset:2px}

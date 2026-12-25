@@ -1,11 +1,1 @@
-{{#numberscontent}}<div class="tl-sponsor tl-letter" data-tl-reveal>{{{numberscontent}}}</div>{{/numberscontent}}
-
-{{#sponsorribbon}}
-<section class="tl-sponsor-ribbon" aria-label="Our supporters">
-    <button type="button" class="tl-ribbon-toggle" aria-pressed="false">Pause sponsor ribbon</button>
-    <div class="tl-ribbon-viewport"><div class="tl-ribbon-track">
-        <div class="tl-ribbon-group">{{#items}}<figure>{{#href}}<a href="{{href}}" rel="external">{{/href}}<img src="{{url}}" alt="{{alt}}" loading="lazy">{{#caption}}<figcaption>{{caption}}</figcaption>{{/caption}}{{#href}}</a>{{/href}}</figure>{{/items}}</div>
-        <div class="tl-ribbon-group" aria-hidden="true">{{#items}}<figure>{{#href}}<a href="{{href}}" tabindex="-1" rel="external">{{/href}}<img src="{{url}}" alt="" loading="lazy">{{#caption}}<figcaption>{{caption}}</figcaption>{{/caption}}{{#href}}</a>{{/href}}</figure>{{/items}}</div>
-    </div></div>
-</section>
-{{/sponsorribbon}}
+{{#sponsorribbon}}<section class="tl-sponsor-ribbon" aria-label="Our supporters"><div class="tl-ribbon-viewport"><div class="tl-ribbon-track"><div class="tl-ribbon-group">{{#items}}<figure>{{#href}}<a href="{{href}}" rel="external noopener">{{/href}}<img src="{{url}}" alt="{{alt}}" width="160" height="64" loading="eager">{{#name}}<strong>{{name}}</strong>{{/name}}{{#caption}}<figcaption>{{caption}}</figcaption>{{/caption}}{{#href}}</a>{{/href}}</figure>{{/items}}</div><div class="tl-ribbon-group" aria-hidden="true"></div></div></div></section>{{/sponsorribbon}}

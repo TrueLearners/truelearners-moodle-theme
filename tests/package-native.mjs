@@ -3,8 +3,8 @@ import fs from 'node:fs';import {execFileSync} from 'node:child_process';
 const fixture=fs.readFileSync('tests/mcp-plugin-install.mjs','utf8');const marker="try{\n const zip=await makeZip();";
 let setup=fixture.slice(0,fixture.indexOf(marker));
 if(!setup||!fixture.includes(marker))throw Error('Installer fixture boundary changed');
-setup=setup.replace("'/www/local','/www/admin'","'/www/local','/www/theme','/www/webservice','/www/admin'")
- .replace("return ['local'=>'/www/local'];","return ['local'=>'/www/local','theme'=>'/www/theme','webservice'=>'/www/webservice'];")
+setup=setup.replace("'/www/local','/www/admin'","'/www/local','/www/theme','/www/webservice','/www/repository','/www/admin'")
+ .replace("return ['local'=>'/www/local'];","return ['local'=>'/www/local','theme'=>'/www/theme','webservice'=>'/www/webservice','repository'=>'/www/repository'];")
  .replace("define('MOODLE_INTERNAL',true);","define('MATURITY_ALPHA',50);define('MATURITY_BETA',100);define('MATURITY_RC',150);define('MATURITY_STABLE',200);define('MOODLE_INTERNAL',true);");
 setup+=String.raw`
 php.writeFile('/plugin-install.php',php.readFileAsText('/plugin-install.php').replace('Native Moodle validation rejected the package. Use the Moodle installer for detailed diagnostics.','Native validator details: ' + "'.json_encode($messages).json_encode($info).'"));
@@ -18,6 +18,7 @@ try{
   const result=await call('trueagent_plugin_validate',{upload_id:start.upload_id});
   assert.equal(result.status,'validated',item.file+': '+JSON.stringify(result));assert.equal(result.validation.component,item.component);assert.equal(String(result.validation.version),item.version);
   console.log('PASS native Moodle ZIP validation '+item.component+' '+item.version);
+  await run("unlink('/data/webservice_trueagent/uploads/"+start.upload_id+".json');unlink('/data/webservice_trueagent/uploads/"+start.upload_id+".zip');");
  }
 }finally{php.exit();}
 `;

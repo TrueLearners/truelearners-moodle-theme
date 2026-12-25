@@ -10,6 +10,7 @@ final class sponsor_ribbon {
     }
     public static function data(): array {
         if (!get_config('theme_truelearners','marqueeenabled')) return [];
+        if(class_exists(home_layout::class)&&!home_layout::get()['sponsor'])return [];
         $context=\context_system::instance();
         $captions=[];
         foreach (preg_split('/\R/',(string)get_config('theme_truelearners','marqueecaptions')) as $line) {
@@ -27,6 +28,13 @@ final class sponsor_ribbon {
             $caption=$captions[$file->get_filename()]??'';
             $items[]=['url'=>\moodle_url::make_pluginfile_url($context->id,'theme_truelearners','marquee',0,'/',$file->get_filename())->out(false),
                 'href'=>$links[$file->get_filename()]??'','caption'=>$caption,'alt'=>$caption?:pathinfo($file->get_filename(),PATHINFO_FILENAME)];
+        }
+        if(get_config('theme_truelearners','marqueebuiltinpartners')!== '0'){
+            $defaults=[['interserver.png','InterServer','Hosting','https://www.interserver.net/'],['cloudflare.ico','Cloudflare','Project Galileo','https://www.cloudflare.com/galileo/'],['ionos.png','IONOS','Domain','https://aklam.io/2dBUDHRx']];
+            foreach($defaults as [$image,$name,$caption,$url]){
+                $found=false;foreach($items as $item)if(str_contains(strtolower($item['alt'].' '.$item['url'].' '.$item['href']),strtolower($name)))$found=true;
+                if(!$found)$items[]=['url'=>(new \moodle_url('/theme/truelearners/assets/partners/'.$image))->out(false),'name'=>$name,'caption'=>$caption,'alt'=>$name,'href'=>self::partner_url($url)];
+            }
         }
         return $items?['sponsorribbon'=>['items'=>$items]]:[];
     }

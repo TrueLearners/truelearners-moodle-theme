@@ -70,3 +70,6 @@ The reviewed batch now includes the supplied 21st Profile Selector and How It Wo
 Fixed the homepage registration canvas collapsing under Bootstrap’s important height utility, and prevented rotated note overlap on tablets and phones. Added an administrator-only MCP tool that validates multiple attached ZIPs and aborts with cleanup if any download or package fails. Rechecked the full-style browser fixture and Moodle-native ZIP/security tests before publishing the two changed packages.
 
 The legacy theme-only release workflow also triggered from the version bump and packaged stale browser assets. Its duplicate release was withdrawn, and that workflow now requires manual dispatch and a complete asset build. The combined repair release remains the tested download for this change.
+
+## 2026121813 — glass overlays, continuous partners and GitHub file picker
+Moved account switching, referrals and Sparks into same-origin glass overlays while preserving native sign-in and authorization. Moved the partner ribbon below the book, retained existing uploads and added InterServer, Cloudflare and IONOS with referral UTM links. Added a per-user GitHub releases repository plugin, tested download failure cleanup, and packaged a combined release with the prior theme/MCP assets included for convenience.

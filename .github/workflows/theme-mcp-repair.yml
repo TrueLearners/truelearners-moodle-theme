@@ -1,8 +1,5 @@
 name: Theme and MCP repair release
 on:
-  push:
-    branches: [main]
-    paths: [truelearners/version.php, plugins/webservice/trueagent/version.php, .github/workflows/theme-mcp-repair.yml]
   workflow_dispatch:
 permissions:
   contents: write

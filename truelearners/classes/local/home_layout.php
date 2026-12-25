@@ -6,7 +6,7 @@ defined('MOODLE_INTERNAL') || die();
 
 final class home_layout {
     public const BLOCKS = ['mission'=>'How we help', 'letters'=>'Student stories', 'learning'=>'Ways to learn',
-        'faq'=>'Common questions', 'sponsor'=>'Sponsor information', 'enroll'=>'Enrollment'];
+        'faq'=>'Common questions', 'sponsor'=>'Partner ribbon below the book', 'enroll'=>'Enrollment'];
     public const PRESETS = ['classic'=>'School paper','ink'=>'Teal ink','linen'=>'Warm linen'];
 
     public static function get(): array {

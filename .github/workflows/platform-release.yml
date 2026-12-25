@@ -1,0 +1,61 @@
+name: Overlays and GitHub repository release
+on:
+  push:
+    branches: [main]
+    paths: [truelearners/version.php, plugins/repository/tlgithub/version.php, .github/workflows/platform-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: truelearners-platform-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build browser assets and installers
+        run: bash scripts/build-releases.sh
+      - name: Install fixture runtime
+        run: npm install --no-save --prefix tests @php-wasm/node@3.1.71 @php-wasm/universal@3.1.71 @modelcontextprotocol/sdk@1.32.2
+      - name: Validate current installers and functional regressions
+        run: |
+          TL_PACKAGE_OUTPUT=dist node tests/package-native.mjs
+          node tests/php-syntax.mjs
+          node tests/sponsor-ribbon.mjs
+          node tests/github-repository.mjs
+          TL_NATIVE_PHP=php node tests/github-repository.mjs
+          node tests/accounts-security.mjs
+          node tests/sparks-migration-referrals.mjs
+          node tests/sparks-atomic.mjs
+          node tests/mcp-batch.mjs
+          node tests/mcp-oauth.mjs
+          node tests/mcp-clerk.mjs
+          node tests/mcp-native.mjs
+      - name: Include exact previous release assets and a current installer bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir previous
+          gh release download theme-mcp-2026121812 --pattern theme-truelearners-2026121812.zip --pattern webservice-trueagent-2026121812.zip --dir previous
+          cp previous/webservice-trueagent-2026121812.zip dist/webservice-trueagent-2026121812.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile,ZIP_DEFLATED
+          import json,hashlib
+          root=Path('dist')
+          items=json.loads((root/'sparks-manifest.json').read_text())
+          with ZipFile(root/'current-installers-2026121813.zip','w',ZIP_DEFLATED) as z:
+              for item in items:
+                  path=root/item['file']
+                  assert hashlib.sha256(path.read_bytes()).hexdigest()==item['sha256'],item['file']
+                  z.write(path,path.name)
+          PY
+          cp previous/theme-truelearners-2026121812.zip dist/theme-truelearners-2026121812.zip
+      - name: Publish combined download release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create overlays-github-2026121813 dist/*.zip dist/sparks-manifest.json --target "$GITHUB_SHA" --title "Glass overlays, seamless partners and GitHub releases picker" --notes-file docs/OVERLAYS-GITHUB-RELEASE.md

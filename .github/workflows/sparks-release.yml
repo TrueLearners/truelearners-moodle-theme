@@ -1,8 +1,5 @@
 name: Sparks feature releases
 on:
-  push:
-    branches: [main]
-    paths: [plugins/local/tlsparks/version.php]
   workflow_dispatch:
 permissions:
   contents: write

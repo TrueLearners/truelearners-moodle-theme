@@ -19,6 +19,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext("$tl/registrationtitle5",'Registration step 5 title','', 'Keep your spark going',PARAM_TEXT));
     $settings->add(new admin_setting_configtextarea("$tl/registrationbody5",'Registration step 5 description','', 'Join your sessions, practise between lessons and collect Sparks.',PARAM_TEXT));
 
+    $settings->add(new admin_setting_configcheckbox("$tl/marqueebuiltinpartners",'Include hosting, security and domain partners','Adds InterServer, Cloudflare and IONOS while retaining uploaded images.',1));
     $settings->add(new admin_setting_configcheckbox("$tl/marqueeenabled",'Show sponsor image ribbon','Hidden until enabled.',0));
     $settings->add(new admin_setting_configstoredfile("$tl/marqueeimages",'Sponsor images','Upload images in display order. Hosting storage and upload limits apply.','marquee',0,['maxfiles'=>-1,'accepted_types'=>['.png','.jpg','.jpeg','.webp']]));
     $settings->add(new admin_setting_configtextarea("$tl/marqueelinks",'Partner destinations','One entry per line, using filename | https://partner.example/path. TrueLearners referral UTM tags are added automatically.','',PARAM_TEXT));
