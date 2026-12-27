@@ -3,7 +3,8 @@ require_once(__DIR__.'/../../config.php');
 if(optional_param('overlay',0,PARAM_BOOL)){$PAGE->set_pagelayout('embedded');$PAGE->requires->js(new moodle_url('/local/tlsparks/assets/overlay-frame.js',['v'=>2026121813]));}
 require_login(null,false);
 if(get_config('theme_truelearners','version') && (int)get_config('theme_truelearners','version')<2026121811)throw new moodle_exception('migrationpending','local_tlsparks');
-if(isguestuser()||!\local_tlsparks\local\awards::eligible((int)$USER->id))throw new require_login_exception();
+if(isguestuser())throw new require_login_exception(null);
+if(!\local_tlsparks\local\awards::eligible((int)$USER->id)){redirect(new moodle_url('/local/tlsparks/index.php'), 'Birthday rewards are available for learner accounts.');}
 $PAGE->set_context(context_system::instance());$PAGE->set_url('/local/tlsparks/birthday.php');
 $PAGE->set_title('Your birthday');$PAGE->set_heading('Your birthday');
 if($_SERVER['REQUEST_METHOD']==='POST'){

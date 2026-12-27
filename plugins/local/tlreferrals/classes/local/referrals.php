@@ -29,7 +29,7 @@ final class referrals {
  public static function qualify(int $userid): bool {
   global $DB;
   $inviter=(int)get_user_preferences('local_tlreferrals_inviter',0,$userid);
-  if(!$inviter||$inviter===$userid||!\local_tlsparks\local\awards::eligible($userid)||!\local_tlsparks\local\awards::eligible($inviter))return false;
+  if(!$inviter||$inviter===$userid||!\local_tlsparks\local\awards::eligible($userid))return false;
   $student=$DB->get_record('user',['id'=>$userid,'deleted'=>0,'suspended'=>0],'id,confirmed,email');
   $referrer=$DB->get_record('user',['id'=>$inviter,'deleted'=>0,'suspended'=>0],'id,confirmed,email');
   if(!$student||!$referrer||!$student->confirmed||!$referrer->confirmed||strtolower(trim($student->email))===strtolower(trim($referrer->email)))return false;
@@ -40,13 +40,14 @@ final class referrals {
   try{
    if(get_user_preferences('local_tlreferrals_rewarded',0,$userid))return true;
    $amount=(int)get_config('local_tlreferrals','amount');if($amount<1||$amount>1000000)$amount=100;
-   \local_tlsparks\local\ledger::batch([
+   $invitereligible=\local_tlsparks\local\awards::eligible($inviter);
+   $entries=[
     ['userid'=>$userid,'amount'=>$amount,'reason'=>'Referral welcome reward','receipt'=>'referral:new:'.$userid],
-    ['userid'=>$inviter,'amount'=>$amount,'reason'=>'Referral enrollment reward','receipt'=>'referral:inviter:'.$userid]
-   ],function()use($DB,$userid,$inviter){
+   ];if($invitereligible)$entries[]=['userid'=>$inviter,'amount'=>$amount,'reason'=>'Referral enrollment reward','receipt'=>'referral:inviter:'.$userid];
+   \local_tlsparks\local\ledger::batch($entries,function()use($DB,$userid,$inviter,$invitereligible){
    $cohort=(int)get_config('local_tlreferrals','prioritycohort');
-   if($cohort && $DB->record_exists('cohort',['id'=>$cohort])){global $CFG;require_once($CFG->dirroot.'/cohort/lib.php');cohort_add_member($cohort,$userid);cohort_add_member($cohort,$inviter);}
-   set_user_preference('local_tlreferrals_priority',1,$userid);set_user_preference('local_tlreferrals_priority',1,$inviter);
+   if($cohort && $DB->record_exists('cohort',['id'=>$cohort])){global $CFG;require_once($CFG->dirroot.'/cohort/lib.php');cohort_add_member($cohort,$userid);if($invitereligible)cohort_add_member($cohort,$inviter);}
+   set_user_preference('local_tlreferrals_priority',1,$userid);if($invitereligible)set_user_preference('local_tlreferrals_priority',1,$inviter);
    set_user_preference('local_tlreferrals_rewarded',time(),$userid);
    });return true;
   }finally{$lock->release();}

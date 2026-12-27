@@ -78,3 +78,8 @@ Moved account switching, referrals and Sparks into same-origin glass overlays wh
 ## Partner heading and device authorization 2026121814
 
 Added a stationary Our Partners heading, a fading logo lane, and consistent uploaded partner company names. Moved overlay interception ahead of Moodle dropdown navigation and normalized embedded plugin paths. Reworked GitHub device authorization into isolated automatically polled requests with backoff, idempotent approval and specific errors, with regression fixtures and a combined release workflow.
+
+
+## Learner and account repairs 2026121815
+
+Fixed required exception arguments and separated saved profile retention from seven-day switch authorization, including administrator profiles. Staff can now refer eligible learners without receiving Sparks or priority rewards themselves. Imported the installed team directory source for development, corrected its staff-image file area, preserved submitted draft IDs and added visible-before-JavaScript photo/card fallbacks; production was inspected but not changed.

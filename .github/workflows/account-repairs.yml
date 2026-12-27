@@ -1,0 +1,26 @@
+name: Account and learner repairs
+on:
+  push:
+    branches: [main]
+    paths: [plugins/local/tlaccounts/version.php, plugins/local/tlsparks/version.php, plugins/local/tlreferrals/version.php, plugins/local/teamdirectory/version.php]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash scripts/build-releases.sh
+      - run: npm install --no-save --prefix tests @php-wasm/node@3.1.71 @php-wasm/universal@3.1.71
+      - run: |
+          node tests/php-syntax.mjs
+          TL_PACKAGE_OUTPUT=dist node tests/package-native.mjs
+          node tests/accounts-security.mjs
+          node tests/sparks-migration-referrals.mjs
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create learner-repairs-2026121815 dist/local-tlaccounts-2026121815.zip dist/local-tlsparks-2026121815.zip dist/local-tlreferrals-2026121815.zip dist/local-teamdirectory-2026121815.zip --target "$GITHUB_SHA" --title "Saved accounts, birthday, referrals and team photo repairs" --notes-file docs/ACCOUNT-BIRTHDAY-TEAM-REPAIR.md

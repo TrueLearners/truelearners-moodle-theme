@@ -19,9 +19,9 @@ if($code!==''){
  }else echo '<section class="container py-4"><h2>Free tutoring for all</h2><p>Learn with student tutors in a welcoming community.</p>',html_writer::link(new moodle_url('/'),'Explore TrueLearners'),'</section>';
  echo $OUTPUT->footer();exit;
 }
-require_login(null,false);if(isguestuser())throw new require_login_exception();
-if(!\local_tlsparks\local\awards::eligible((int)$USER->id))throw new moodle_exception('nopermissions','error','','Student referrals');
+require_login(null,false);if(isguestuser())throw new require_login_exception(null);
+
 $code=\local_tlreferrals\local\referrals::code((int)$USER->id);
 $url=(new moodle_url('/local/tlreferrals/index.php',['code'=>$code]))->out(false);
 \local_tlsparks\local\ui::prepare();
-echo $OUTPUT->header(),\local_tlsparks\local\ui::mount('referral',['amount'=>((int)get_config('local_tlreferrals','amount')?:100),'url'=>$url,'image'=>(new moodle_url('/local/tlsparks/assets/referral.svg'))->out(false)]),'<main class="container py-4" data-spark-fallback="referral"><h1>Bring a friend. Share a spark.</h1><p>Your friend joins using this link, then enrolls in a course. Both of you receive Sparks and priority-enrollment eligibility.</p><label for="referral-link">Your invitation link</label><input id="referral-link" class="form-control" readonly value="',s($url),'"><p>Code <strong>',s($code),'</strong></p></main>',$OUTPUT->footer();
+echo $OUTPUT->header(),\local_tlsparks\local\ui::mount('referral',['amount'=>((int)get_config('local_tlreferrals','amount')?:100),'url'=>$url,'image'=>(new moodle_url('/local/tlsparks/assets/referral.svg'))->out(false)]),'<main class="container py-4" data-spark-fallback="referral"><h1>Bring a friend. Share a spark.</h1><p>Your friend joins using this link, then enrolls in a course. Eligible learners receive Sparks and priority-enrollment eligibility. Staff can share links without earning rewards.</p><label for="referral-link">Your invitation link</label><input id="referral-link" class="form-control" readonly value="',s($url),'"><p>Code <strong>',s($code),'</strong></p></main>',$OUTPUT->footer();

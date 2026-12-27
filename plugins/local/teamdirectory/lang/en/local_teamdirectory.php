@@ -1,0 +1,35 @@
+<?php
+defined('MOODLE_INTERNAL') || die();
+
+$string['pluginname'] = 'Meet the Team';
+$string['teamdirectory'] = 'Meet the Team';
+$string['settings'] = 'Team page settings';
+$string['manage'] = 'Manage Meet the Team';
+$string['tutorcohortid'] = 'Tutor cohort ID';
+$string['tutorcohortiddesc'] = 'The numeric ID of the dynamic cohort whose members should appear in the Tutors section.';
+$string['showinnavigation'] = 'Show Meet the Team in the primary navigation';
+$string['showinnavigationdesc'] = 'Meet the Team is automatically added to Moodle\'s primary navigation for visitors and logged-in users. No separate toggle is required.';
+$string['heroeyebrow'] = 'Hero eyebrow';
+$string['herotitle1'] = 'Hero title line 1';
+$string['herotitle2'] = 'Hero title line 2';
+$string['herotitle3'] = 'Hero title line 3';
+$string['herosubtitle'] = 'Hero introduction';
+$string['statement'] = 'Middle statement';
+$string['footerline1'] = 'Footer line 1';
+$string['footerline2'] = 'Footer line 2';
+$string['footercredit'] = 'Footer credit';
+$string['board'] = 'Board';
+$string['boardmember'] = 'Board member {$a}';
+$string['name'] = 'Name';
+$string['role'] = 'Role';
+$string['description'] = 'Description';
+$string['imageurl'] = 'Image URL';
+$string['imageurldesc'] = 'Optional. Use a direct HTTPS image URL. Leave blank to use the pastel placeholder.';
+$string['savechanges'] = 'Save team page';
+$string['saved'] = 'Team page saved.';
+$string['invalidcohort'] = 'The configured tutor cohort does not exist.';
+$string['notconfigured'] = 'The Meet the Team page has not been configured yet.';
+$string['publicpage'] = 'Public page';
+$string['publicdisabled'] = 'The Meet the Team page is currently hidden.';
+$string['openpublicpage'] = 'Open public page';
+$string['privacy:metadata'] = 'This plugin does not store tutor profile information. It reads the configured Moodle cohort at page-view time and stores only board/page configuration entered by administrators.';

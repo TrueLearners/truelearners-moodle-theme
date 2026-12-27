@@ -5,7 +5,7 @@ require_once($CFG->libdir . '/enrollib.php');
 require_login();
 if(get_config('theme_truelearners','version') && (int)get_config('theme_truelearners','version')<2026121811)throw new moodle_exception('migrationpending','local_tlsparks');
 if (isguestuser()) {
-    throw new require_login_exception();
+    throw new require_login_exception(null);
 }
 $url = new moodle_url('/local/tlsparks/rewards.php');
 $courseid = optional_param('course', 0, PARAM_INT);

@@ -4,7 +4,7 @@ if(optional_param('overlay',0,PARAM_BOOL)){$PAGE->set_pagelayout('embedded');$PA
 
 require_login(null,false);
 if(get_config('theme_truelearners','version') && (int)get_config('theme_truelearners','version')<2026121811)throw new moodle_exception('migrationpending','local_tlsparks');
-if(isguestuser())throw new require_login_exception();
+if(isguestuser())throw new require_login_exception(null);
 \local_tlsparks\local\awards::synchronize((int)$USER->id);
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url('/local/tlsparks/index.php');
