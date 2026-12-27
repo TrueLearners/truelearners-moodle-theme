@@ -20,7 +20,7 @@ function theme_truelearners_page_init(moodle_page $page) {
         return;
     }
     if ($layout === 'frontpage' && \theme_truelearners\local\design::usehome($page)) {
-        $page->requires->js(new moodle_url('/theme/truelearners/assets/sponsor-ribbon.js',['v'=>2026121813]));
+        $page->requires->js(new moodle_url('/theme/truelearners/assets/sponsor-ribbon.js',['v'=>2026121814]));
         $mode = 'home';
     } else if ($script === '/theme/truelearners/view.php') {
         $mode = 'custom';

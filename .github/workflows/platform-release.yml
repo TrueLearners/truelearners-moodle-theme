@@ -27,6 +27,7 @@ jobs:
           node tests/php-syntax.mjs
           node tests/sponsor-ribbon.mjs
           node tests/github-repository.mjs
+          node tests/github-device-flow.mjs
           TL_NATIVE_PHP=php node tests/github-repository.mjs
           node tests/accounts-security.mjs
           node tests/sparks-migration-referrals.mjs
@@ -48,7 +49,7 @@ jobs:
           import json,hashlib
           root=Path('dist')
           items=json.loads((root/'sparks-manifest.json').read_text())
-          with ZipFile(root/'current-installers-2026121813.zip','w',ZIP_DEFLATED) as z:
+          with ZipFile(root/'current-installers-2026121814.zip','w',ZIP_DEFLATED) as z:
               for item in items:
                   path=root/item['file']
                   assert hashlib.sha256(path.read_bytes()).hexdigest()==item['sha256'],item['file']
@@ -58,4 +59,4 @@ jobs:
       - name: Publish combined download release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create overlays-github-2026121813 dist/*.zip dist/sparks-manifest.json --target "$GITHUB_SHA" --title "Glass overlays, seamless partners and GitHub releases picker" --notes-file docs/OVERLAYS-GITHUB-RELEASE.md
+        run: gh release create overlays-github-2026121814 dist/*.zip dist/sparks-manifest.json --target "$GITHUB_SHA" --title "Glass overlays, seamless partners and GitHub releases picker" --notes-file docs/OVERLAYS-GITHUB-RELEASE.md

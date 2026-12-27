@@ -587,3 +587,10 @@ body.tl-work {background:#fbfaf3}
 .tl-map-pin i{font-size:1.2rem;line-height:1}
 
 .tl-account-overlay[data-kind=referral]{width:min(38rem,calc(100vw - 2rem));height:min(90dvh,58rem)}.tl-account-overlay button:focus-visible{outline:3px solid #a95c1d;outline-offset:2px}
+
+/* A stationary masthead masks the moving partner lane. */
+.tl-sponsor-ribbon{display:grid;grid-template-columns:clamp(9rem,18vw,17rem) minmax(0,1fr);align-items:center;padding-block:1.5rem}
+.tl-partners-label{position:relative;z-index:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;margin:0;padding:.5rem clamp(1rem,3vw,3rem);background:var(--paper,#fffdf6);color:#123c35;font:600 italic clamp(1.7rem,3vw,3rem)/.95 Letters,Georgia,serif;letter-spacing:-.035em}
+.tl-partners-label span{display:block}.tl-ribbon-viewport{min-width:0;mask-image:linear-gradient(to right,transparent,#000 3.5rem,#000 calc(100% - 2rem),transparent)}
+.tl-ribbon-group .tl-ribbon-name,.tl-ribbon-group strong{display:block;font:650 1.05rem/1.3 DM,system-ui,sans-serif;margin-top:.5rem;color:#123c35}.tl-ribbon-group figcaption{font:450 .85rem/1.45 DM,system-ui,sans-serif;margin-top:.3rem}
+@media(max-width:480px){.tl-sponsor-ribbon{grid-template-columns:8rem minmax(0,1fr)}.tl-partners-label{padding-inline:1rem;font-size:1.75rem}.tl-ribbon-viewport{mask-image:linear-gradient(to right,transparent,#000 1.5rem,#000 calc(100% - .5rem),transparent)}}

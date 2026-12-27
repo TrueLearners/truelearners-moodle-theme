@@ -17,6 +17,8 @@ final class sponsor_ribbon {
             $parts=explode('|',$line,2);
             if(count($parts)===2)$captions[trim($parts[0])]=trim($parts[1]);
         }
+        $names=[];
+        foreach(preg_split('/\R/',(string)get_config('theme_truelearners','marqueenames')) as $line){$parts=explode('|',$line,2);if(count($parts)===2)$names[trim($parts[0])]=trim($parts[1]);}
         $links=[];
         foreach(preg_split('/\R/',(string)get_config('theme_truelearners','marqueelinks')) as $line){
             $parts=explode('|',$line,2);
@@ -26,7 +28,9 @@ final class sponsor_ribbon {
         foreach(get_file_storage()->get_area_files($context->id,'theme_truelearners','marquee',0,'sortorder,filename',false) as $file) {
             if(!$file->is_valid_image())continue;
             $caption=$captions[$file->get_filename()]??'';
-            $items[]=['url'=>\moodle_url::make_pluginfile_url($context->id,'theme_truelearners','marquee',0,'/',$file->get_filename())->out(false),
+            $hint=strtolower($file->get_filename().' '.$caption.' '.($links[$file->get_filename()]??''));
+            $name=$names[$file->get_filename()]??(str_contains($hint,'datacamp')?'DataCamp':(preg_match('/hcb|hack.?club|fiscal sponsor/',$hint)?'HCB':ucwords(str_replace(['-','_'],' ',pathinfo($file->get_filename(),PATHINFO_FILENAME)))));
+            $items[]=['name'=>$name,'url'=>\moodle_url::make_pluginfile_url($context->id,'theme_truelearners','marquee',0,'/',$file->get_filename())->out(false),
                 'href'=>$links[$file->get_filename()]??'','caption'=>$caption,'alt'=>$caption?:pathinfo($file->get_filename(),PATHINFO_FILENAME)];
         }
         if(get_config('theme_truelearners','marqueebuiltinpartners')!== '0'){

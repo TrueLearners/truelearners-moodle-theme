@@ -23,6 +23,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configcheckbox("$tl/marqueeenabled",'Show sponsor image ribbon','Hidden until enabled.',0));
     $settings->add(new admin_setting_configstoredfile("$tl/marqueeimages",'Sponsor images','Upload images in display order. Hosting storage and upload limits apply.','marquee',0,['maxfiles'=>-1,'accepted_types'=>['.png','.jpg','.jpeg','.webp']]));
     $settings->add(new admin_setting_configtextarea("$tl/marqueelinks",'Partner destinations','One entry per line, using filename | https://partner.example/path. TrueLearners referral UTM tags are added automatically.','',PARAM_TEXT));
+    $settings->add(new admin_setting_configtextarea("$tl/marqueenames",'Partner company names','One entry per line: filename | Company name. HCB and DataCamp are recognized automatically.','',PARAM_TEXT));
     $settings->add(new admin_setting_configtextarea("$tl/marqueecaptions",'Optional image captions','One entry per line, using filename | description. Descriptions also provide accessible image labels.','',PARAM_TEXT));
 
     $settings->add(new admin_setting_heading("$tl/general", get_string('pluginname', $tl), get_string('settingsintro', $tl)));

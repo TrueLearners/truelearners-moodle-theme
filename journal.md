@@ -73,3 +73,8 @@ The legacy theme-only release workflow also triggered from the version bump and 
 
 ## 2026121813 — glass overlays, continuous partners and GitHub file picker
 Moved account switching, referrals and Sparks into same-origin glass overlays while preserving native sign-in and authorization. Moved the partner ribbon below the book, retained existing uploads and added InterServer, Cloudflare and IONOS with referral UTM links. Added a per-user GitHub releases repository plugin, tested download failure cleanup, and packaged a combined release with the prior theme/MCP assets included for convenience.
+
+
+## Partner heading and device authorization 2026121814
+
+Added a stationary Our Partners heading, a fading logo lane, and consistent uploaded partner company names. Moved overlay interception ahead of Moodle dropdown navigation and normalized embedded plugin paths. Reworked GitHub device authorization into isolated automatically polled requests with backoff, idempotent approval and specific errors, with regression fixtures and a combined release workflow.
