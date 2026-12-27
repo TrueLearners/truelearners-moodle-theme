@@ -23,4 +23,4 @@ jobs:
           node tests/sparks-migration-referrals.mjs
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create learner-repairs-2026121815 dist/local-tlaccounts-2026121815.zip dist/local-tlsparks-2026121815.zip dist/local-tlreferrals-2026121815.zip dist/local-teamdirectory-2026121815.zip --target "$GITHUB_SHA" --title "Saved accounts, birthday, referrals and team photo repairs" --notes-file docs/ACCOUNT-BIRTHDAY-TEAM-REPAIR.md
+        run: gh release create learner-repairs-2026121816 dist/local-tlaccounts-2026121816.zip dist/local-tlsparks-2026121816.zip dist/local-tlreferrals-2026121816.zip dist/local-teamdirectory-2026121816.zip --target "$GITHUB_SHA" --title "Saved accounts, birthday, referrals and team photo repairs" --notes-file docs/ACCOUNT-BIRTHDAY-TEAM-REPAIR.md
