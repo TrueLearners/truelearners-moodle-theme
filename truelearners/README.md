@@ -1,3 +1,7 @@
+# Pocket integration · 2026122800
+
+Adds a course download entry and dashboard link when local_tlpwa is installed and enabled. Existing navigation and integrations are preserved. Pocket remains optional; no extra navbar item is added. The theme still has zero parents. New integration checks use fixtures; authenticated Moodle role testing remains required on staging.
+
 # TrueLearners theme · Sparks integration
 
 Version 2026121811 keeps a standalone Moodle 4.5 theme with no parent themes. Sponsor ribbon settings start hidden and allow multiple image uploads with optional descriptions. Course paths retain native availability checks and show different icons for quizzes, resources, assignments and other activity types.

@@ -3,7 +3,7 @@
 namespace repository_tlgithub\local;
 defined('MOODLE_INTERNAL') || die();
 final class client {
-    public static function id(): string {return (string)get_config('tlgithub','clientid');}
+    public static function id(): string {return trim((string)get_config('tlgithub','clientid'));}
     public static function valid_repo(string $repo): bool {return (bool)preg_match('~^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$~D',$repo);}
     public static function connected(): bool {return get_user_preferences('repository_tlgithub_token','')!=='';}
     public static function disconnect(): void {unset_user_preference('repository_tlgithub_token');}

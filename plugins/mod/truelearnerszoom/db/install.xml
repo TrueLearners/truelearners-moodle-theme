@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/truelearnerszoom/db" VERSION="20261228" COMMENT="Live classes and Moodle-first attendance">
+  <TABLES>
+    <TABLE NAME="truelearnerszoom" COMMENT="truelearnerszoom">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="course" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="name" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="255" DEFAULT="" />
+        <FIELD NAME="intro" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="introformat" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="0" />
+        <FIELD NAME="zoom_url" TYPE="text" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="sessiondate" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timemodified" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="truelearnerszoom_att" COMMENT="truelearnerszoom_att">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="activityid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="userid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="sessionkey" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="64" DEFAULT="" />
+        <FIELD NAME="status" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="20" DEFAULT="" />
+        <FIELD NAME="source" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="20" DEFAULT="" />
+        <FIELD NAME="syncstatus" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="20" DEFAULT="pending" />
+        <FIELD NAME="attempts" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="4" DEFAULT="0" />
+        <FIELD NAME="nextretry" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="lasterror" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="255" DEFAULT="" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="once" FIELDS="activityid,userid,sessionkey" UNIQUE="true" />
+        <INDEX NAME="pending" FIELDS="syncstatus,nextretry" UNIQUE="false" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="truelearnerszoom_launch" COMMENT="truelearnerszoom_launch">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" NOTNULL="true" SEQUENCE="true" LENGTH="10" />
+        <FIELD NAME="activityid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="userid" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="noncehash" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="64" DEFAULT="" />
+        <FIELD NAME="sessionhash" TYPE="char" NOTNULL="true" SEQUENCE="false" LENGTH="64" DEFAULT="" />
+        <FIELD NAME="expires" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+        <FIELD NAME="timecreated" TYPE="int" NOTNULL="true" SEQUENCE="false" LENGTH="10" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="nonce" FIELDS="noncehash" UNIQUE="true" />
+        <INDEX NAME="session" FIELDS="sessionhash" UNIQUE="false" />
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

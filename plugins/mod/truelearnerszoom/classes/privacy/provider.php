@@ -1,0 +1,16 @@
+<?php
+namespace mod_truelearnerszoom\privacy;
+defined('MOODLE_INTERNAL') || die();
+final class provider implements \core_privacy\local\metadata\provider,\core_privacy\local\request\plugin\provider {
+ public static function get_metadata(\core_privacy\local\metadata\collection $collection):\core_privacy\local\metadata\collection {
+  $fields=['userid'=>'privacy:metadata:userid','status'=>'privacy:metadata:status','timecreated'=>'privacy:metadata:timecreated'];
+  $collection->add_database_table('truelearnerszoom_att',$fields,'privacy:metadata:attendance');
+  $collection->add_database_table('truelearnerszoom_launch',['userid'=>'privacy:metadata:userid','timecreated'=>'privacy:metadata:timecreated'],'privacy:metadata:attendance');
+  $collection->add_external_location_link('zoom',['email'=>'privacy:metadata:email','fullname'=>'privacy:metadata:fullname'],'privacy:metadata:zoom');
+  $collection->add_external_location_link('configured_attendance_webhook',['email'=>'privacy:metadata:email','fullname'=>'privacy:metadata:fullname'],'privacy:metadata:zite');return $collection;
+ }
+ public static function get_contexts_for_userid(int $userid):\core_privacy\local\request\contextlist {$list=new \core_privacy\local\request\contextlist();$list->add_from_sql("SELECT ctx.id FROM {context} ctx JOIN {course_modules} cm ON cm.id=ctx.instanceid JOIN {modules} m ON m.id=cm.module JOIN {truelearnerszoom_att} a ON a.activityid=cm.instance WHERE ctx.contextlevel=:level AND m.name=:module AND a.userid=:userid",['level'=>CONTEXT_MODULE,'module'=>'truelearnerszoom','userid'=>$userid]);$list->add_from_sql("SELECT ctx.id FROM {context} ctx JOIN {course_modules} cm ON cm.id=ctx.instanceid JOIN {modules} m ON m.id=cm.module JOIN {truelearnerszoom_launch} a ON a.activityid=cm.instance WHERE ctx.contextlevel=:level AND m.name=:module AND a.userid=:userid",['level'=>CONTEXT_MODULE,'module'=>'truelearnerszoom','userid'=>$userid]);return $list;}
+ public static function export_user_data(\core_privacy\local\request\approved_contextlist $list){global $DB;foreach($list->get_contexts() as $ctx){if($ctx->contextlevel!==CONTEXT_MODULE)continue;$cm=get_coursemodule_from_id('truelearnerszoom',$ctx->instanceid);if(!$cm)continue;$rows=$DB->get_records('truelearnerszoom_att',['activityid'=>$cm->instance,'userid'=>$list->get_user()->id],'id','id,status,source,syncstatus,timecreated');\core_privacy\local\request\writer::with_context($ctx)->export_data(['Attendance'],(object)['events'=>array_values($rows)]);}}
+ public static function delete_data_for_all_users_in_context(\context $ctx){global $DB;if($ctx->contextlevel!==CONTEXT_MODULE)return;$cm=get_coursemodule_from_id('truelearnerszoom',$ctx->instanceid);if(!$cm)return;foreach(['truelearnerszoom_att','truelearnerszoom_launch'] as $table)$DB->delete_records($table,['activityid'=>$cm->instance]);}
+ public static function delete_data_for_user(\core_privacy\local\request\approved_contextlist $list){global $DB;foreach($list->get_contexts() as $ctx){if($ctx->contextlevel!==CONTEXT_MODULE)continue;$cm=get_coursemodule_from_id('truelearnerszoom',$ctx->instanceid);if(!$cm)continue;foreach(['truelearnerszoom_att','truelearnerszoom_launch'] as $table)$DB->delete_records($table,['activityid'=>$cm->instance,'userid'=>$list->get_user()->id]);}}
+}

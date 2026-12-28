@@ -1,0 +1,42 @@
+name: Pocket and live-class staging release
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pocket-zoom-release.yml, plugins/local/tlpwa/version.php, plugins/mod/truelearnerszoom/version.php]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pocket-zoom-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build meeting browser bundle
+        run: npm ci --prefix meetings-app --ignore-scripts && npm run build --prefix meetings-app
+      - name: Build Moodle installers
+        run: |
+          node truelearners/tools/build.cjs
+          python3 scripts/package-pocket-zoom.py
+          python3 scripts/package-features.py
+          python3 scripts/finalize-pocket-release.py
+      - name: Install fixture runtime
+        run: npm install --no-save --prefix tests @php-wasm/node@3.1.71 @php-wasm/universal@3.1.71
+      - name: Verify PHP, offline security, launch and attendance fixtures
+        run: |
+          node tests/php-syntax.mjs
+          node tests/pwa-security.mjs
+          node tests/pwa-zoom-php.mjs
+          node tests/zoom-launch.mjs
+          node tests/zoom-attendance.mjs
+          node tests/github-device-flow.mjs
+          TL_PACKAGE_OUTPUT=dist-pocket node tests/package-native.mjs
+      - name: Publish reviewed staging ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create pocket-zoom-2026122800 dist-pocket/*.zip dist-pocket/manifest.json --target "$GITHUB_SHA" --title "Pocket, live classes and optional theme support · staging beta" --notes-file docs/POCKET-ZOOM-RELEASE.md

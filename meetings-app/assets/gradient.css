@@ -1,0 +1,201 @@
+
+  @property --tlmeeting-pos-x {
+    syntax: '<percentage>';
+    initial-value: 11.14%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-pos-y {
+    syntax: '<percentage>';
+    initial-value: 140%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-spread-x {
+    syntax: '<percentage>';
+    initial-value: 150%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-spread-y {
+    syntax: '<percentage>';
+    initial-value: 180.06%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-color-1 {
+    syntax: '<color>';
+    initial-value: #123c35;
+    inherits: false;
+  }
+
+  @property --tlmeeting-color-2 {
+    syntax: '<color>';
+    initial-value: #005e50;
+    inherits: false;
+  }
+
+  @property --tlmeeting-color-3 {
+    syntax: '<color>';
+    initial-value: #087564;
+    inherits: false;
+  }
+
+  @property --tlmeeting-color-4 {
+    syntax: '<color>';
+    initial-value: #aa7938;
+    inherits: false;
+  }
+
+  @property --tlmeeting-color-5 {
+    syntax: '<color>';
+    initial-value: #d4b450;
+    inherits: false;
+  }
+
+  @property --tlmeeting-border-angle {
+    syntax: '<angle>';
+    initial-value: 20deg;
+    inherits: true;
+  }
+
+  @property --tlmeeting-border-color-1 {
+    syntax: '<color>';
+    initial-value: hsla(340, 75%, 60%, 0.2);
+    inherits: true;
+  }
+
+  @property --tlmeeting-border-color-2 {
+    syntax: '<color>';
+    initial-value: hsla(340, 75%, 40%, 0.75);
+    inherits: true;
+  }
+
+  @property --tlmeeting-stop-1 {
+    syntax: '<percentage>';
+    initial-value: 37.35%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-stop-2 {
+    syntax: '<percentage>';
+    initial-value: 61.36%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-stop-3 {
+    syntax: '<percentage>';
+    initial-value: 78.42%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-stop-4 {
+    syntax: '<percentage>';
+    initial-value: 89.52%;
+    inherits: false;
+  }
+
+  @property --tlmeeting-stop-5 {
+    syntax: '<percentage>';
+    initial-value: 100%;
+    inherits: false;
+  }
+
+
+  .tlmeeting-gradient {
+    
+    background: radial-gradient(
+      var(--tlmeeting-spread-x) var(--tlmeeting-spread-y) at var(--tlmeeting-pos-x) var(--tlmeeting-pos-y),
+      var(--tlmeeting-color-1) var(--tlmeeting-stop-1),
+      var(--tlmeeting-color-2) var(--tlmeeting-stop-2),
+      var(--tlmeeting-color-3) var(--tlmeeting-stop-3),
+      var(--tlmeeting-color-4) var(--tlmeeting-stop-4),
+      var(--tlmeeting-color-5) var(--tlmeeting-stop-5)
+    );
+    transition:
+      --tlmeeting-pos-x 0.5s,
+      --tlmeeting-pos-y 0.5s,
+      --tlmeeting-spread-x 0.5s,
+      --tlmeeting-spread-y 0.5s,
+      --tlmeeting-color-1 0.5s,
+      --tlmeeting-color-2 0.5s,
+      --tlmeeting-color-3 0.5s,
+      --tlmeeting-color-4 0.5s,
+      --tlmeeting-color-5 0.5s,
+      --tlmeeting-border-angle 0.5s,
+      --tlmeeting-border-color-1 0.5s,
+      --tlmeeting-border-color-2 0.5s,
+      --tlmeeting-stop-1 0.5s,
+      --tlmeeting-stop-2 0.5s,
+      --tlmeeting-stop-3 0.5s,
+      --tlmeeting-stop-4 0.5s,
+      --tlmeeting-stop-5 0.5s;
+  }
+
+  .tlmeeting-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      var(--tlmeeting-border-angle),
+      var(--tlmeeting-border-color-1),
+      var(--tlmeeting-border-color-2)
+    );
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .tlmeeting-gradient:hover {
+    --tlmeeting-pos-x: 0%;
+    --tlmeeting-pos-y: 91.51%;
+    --tlmeeting-spread-x: 120.24%;
+    --tlmeeting-spread-y: 103.18%;
+    --tlmeeting-color-1: #006653;
+    --tlmeeting-color-2: #14574a;
+    --tlmeeting-color-3: #87702b;
+    --tlmeeting-color-4: #164238;
+    --tlmeeting-color-5: #123c35;
+    --tlmeeting-border-angle: 190deg;
+    --tlmeeting-border-color-1: hsla(340, 78%, 90%, 0.1);
+    --tlmeeting-border-color-2: hsla(340, 75%, 90%, 0.6);
+    --tlmeeting-stop-1: 0%;
+    --tlmeeting-stop-2: 8.8%;
+    --tlmeeting-stop-3: 21.44%;
+    --tlmeeting-stop-4: 71.34%;
+    --tlmeeting-stop-5: 85.76%;
+  }
+
+  .tlmeeting-gradient-variant {
+    --tlmeeting-color-1: #000022;
+    --tlmeeting-color-2: #1f3f6d;
+    --tlmeeting-color-3: #469396;
+    --tlmeeting-color-4: #f1ffa5;
+    --tlmeeting-border-angle: 200deg;
+    --tlmeeting-border-color-1: hsla(320, 75%, 90%, 0.6);
+    --tlmeeting-border-color-2: hsla(320, 50%, 90%, 0.15);
+  }
+
+  .tlmeeting-gradient-variant:hover {
+    --tlmeeting-pos-x: 0%;
+    --tlmeeting-pos-y: 95.51%;
+    --tlmeeting-spread-x: 110.24%;
+    --tlmeeting-spread-y: 110.2%;
+    --tlmeeting-color-1: #000020;
+    --tlmeeting-color-2: #f1ffa5;
+    --tlmeeting-color-3: #469396;
+    --tlmeeting-color-4: #1f3f6d;
+    --tlmeeting-color-5: #123c35;
+    --tlmeeting-stop-1: 0%;
+    --tlmeeting-stop-2: 10%;
+    --tlmeeting-stop-3: 35.44%;
+    --tlmeeting-stop-4: 71.34%;
+    --tlmeeting-stop-5: 90.76%;
+    --tlmeeting-border-angle: 210deg;
+    --tlmeeting-border-color-1: hsla(320, 75%, 90%, 0.2);
+    --tlmeeting-border-color-2: hsla(320, 50%, 90%, 0.75);
+  }
+
+@media(prefers-reduced-motion:reduce){.tlmeeting-gradient{transition:none!important}}

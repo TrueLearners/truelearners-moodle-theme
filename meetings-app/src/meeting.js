@@ -1,0 +1,10 @@
+import ZoomMtgEmbedded from '@zoom/meetingsdk/embedded';
+const status=document.querySelector('#status'),join=document.querySelector('#join'),native=document.querySelector('#native');
+const say=text=>status.textContent=text;
+async function api(action,extra={}){const body=new URLSearchParams({action,...extra});const response=await fetch('api.php',{method:'POST',body,credentials:'same-origin',cache:'no-store',headers:{'X-TL-Request':'meeting'}});const data=await response.json();if(!response.ok)throw Error(data.error||'Meeting unavailable.');return data;}
+document.querySelector('#capabilities').textContent=crossOriginIsolated?'Enhanced browser media is available.':'Standard media mode. Your host may need to enable cross-origin isolation headers.';
+let client;
+join.addEventListener('click',async()=>{join.disabled=true;say('Connecting to your class…');try{const data=await api('join');client=ZoomMtgEmbedded.createClient();await client.init({zoomAppRoot:document.querySelector('#meetingSDKElement'),language:'en-US',patchJsMedia:true,leaveOnPageUnload:true});await client.join(data);say('You joined the class. Saving attendance…');try{await api('attendance',{source:'sdk'});say('You joined. Attendance saved in Moodle.');}catch{say('You joined, but attendance could not be saved. Please tell your tutor.');}}catch(error){say(error.message||'Browser join failed. Try Open in Zoom App.');join.disabled=false;}});
+native.addEventListener('click',async()=>{const tab=window.open('about:blank','_blank');native.disabled=true;try{const data=await api('native');if(tab){tab.opener=null;tab.location.href=data.url;}else location.assign(data.url);say(data.status==='Present'?'Attendance recorded under your site’s native-launch policy.':'Zoom App opened. This is a launch request; your tutor confirms attendance.');}catch(error){tab?.close();say(error.message);}finally{native.disabled=false;}});
+// Never cache SDK credentials, ZAKs, native host links or attendance requests.
+if(navigator.onLine)join.click();else say('Live classes need an internet connection.');

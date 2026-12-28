@@ -12,3 +12,8 @@ $string['privacy:metadata:preference']='Encrypted GitHub access and refresh toke
 $string['privacy:metadata:github']='GitHub receives API requests to list repositories/releases and download the selected release ZIP.';
 $string['privacy:metadata:github:token']='Your GitHub authorization token.';
 $string['privacy:metadata:github:repository']='The repository and release asset you select.';
+
+$string['oauth_incorrect_client_credentials']='GitHub rejected the Client ID. Use the Client ID from the GitHub App general settings, not its numeric App ID or a client secret.';
+$string['oauth_invalid_client']=$string['oauth_incorrect_client_credentials'];
+$string['oauth_device_flow_disabled']='Enable Device flow in your GitHub App settings, then reconnect.';
+$string['oauth_invalid_scope']='GitHub rejected the requested authorization scope. Check the configured app type.';

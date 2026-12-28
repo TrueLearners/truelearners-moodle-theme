@@ -7,7 +7,11 @@ final class device_flow {
         global $SESSION,$USER;
         $id=client::id();if(!preg_match('/^[A-Za-z0-9_.-]{5,100}$/D',$id))throw new \moodle_exception('notconfigured','repository_tlgithub');
         $data=client::oauth('https://github.com/login/device/code',['client_id'=>$id,'scope'=>'offline_access']);
-        if(empty($data['device_code'])||empty($data['user_code']))throw new \moodle_exception('apifailed','repository_tlgithub');
+        if(empty($data['device_code'])||empty($data['user_code'])) {
+            $code=$data['error']??'';
+            $known=['incorrect_client_credentials','device_flow_disabled','invalid_client','invalid_scope'];
+            throw new \moodle_exception(in_array($code,$known,true)?'oauth_'.$code:'apifailed','repository_tlgithub');
+        }
         $flows=(array)($SESSION->tlgithubflows??[]);foreach($flows as $k=>$f)if($f->expires<time())unset($flows[$k]);
         if(count($flows)>=5)array_shift($flows);
         $key=bin2hex(random_bytes(24));$interval=max(5,(int)($data['interval']??5));
@@ -38,7 +42,7 @@ final class device_flow {
         $code=$data['error']??'unknown_response';
         if($code==='authorization_pending')return ['status'=>'pending','interval'=>$f->interval,'message'=>'Approve the code on GitHub. Moodle will check automatically.'];
         if($code==='slow_down'){$f->interval+=5;$f->next=time()+$f->interval;return ['status'=>'pending','interval'=>$f->interval,'message'=>'GitHub requested a longer wait. Checking again shortly.'];}
-        $errors=['expired_token'=>'This GitHub code expired. Start again with a new code.','access_denied'=>'GitHub authorization was cancelled. Start again if you want to connect.','incorrect_client_credentials'=>'GitHub rejected the app Client ID. Check the repository settings.','incorrect_device_code'=>'GitHub could not match this connection code. Start again with a new code.','device_flow_disabled'=>'Enable Device Flow in your GitHub App settings.','unsupported_grant_type'=>'GitHub rejected the device authorization request. Contact the site administrator.'];
+        $errors=['expired_token'=>'This GitHub code expired. Start again with a new code.','access_denied'=>'GitHub authorization was cancelled. Start again if you want to connect.','incorrect_client_credentials'=>'GitHub rejected the app Client ID. Check the repository settings.','bad_verification_code'=>'This GitHub connection code expired or was already used. Start a fresh connection.', 'incorrect_device_code'=>'GitHub could not match this connection code. Start again with a new code.','device_flow_disabled'=>'Enable Device Flow in your GitHub App settings.','unsupported_grant_type'=>'GitHub rejected the device authorization request. Contact the site administrator.'];
         if(isset($errors[$code])){$f->state='failed';$f->failure=['status'=>'failed','reason'=>$code,'message'=>$errors[$code].' ('.$code.')'];return $f->failure;}
         return ['status'=>'retry','reason'=>'unexpected_response','interval'=>$f->interval,'message'=>'GitHub returned an unexpected authorization response. Your request is retained; Moodle will retry until the code expires.'];
     }

@@ -1,8 +1,5 @@
 name: Overlays and GitHub repository release
 on:
-  push:
-    branches: [main]
-    paths: [truelearners/version.php, plugins/repository/tlgithub/version.php, .github/workflows/platform-release.yml]
   workflow_dispatch:
 permissions:
   contents: write

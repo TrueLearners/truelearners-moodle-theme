@@ -1,0 +1,13 @@
+# TrueLearners Live Class (Zoom)
+
+Native Moodle 4.5 activity with an existing numeric HTTPS Zoom `/j/` URL. It never creates or edits Zoom meetings. Moodle capabilities determine the host role on every request; client-supplied roles are ignored. A single-use, two-minute signed JWT transfers the current Moodle identity to the meeting app. This is a custom signed-launch integration, **not a registered LTI 1.3 tool or AGS implementation**. Attendance uses Moodle's grade and completion APIs directly.
+
+Install on a disposable Moodle clone first. Configure Site administration → Plugins → Activity modules → Live Class (Zoom): Meeting SDK Client ID/secret and Server-to-Server OAuth Account ID/Client ID/secret. Secrets remain server-side. Use a disposable test meeting and teacher/student accounts before existing recurring links. The SDK browser join reports attendance after successful join; it is browser-reported, not server-attested attendance. Native-app clicks record launch intent by default. An optional explicit site policy can count native launch intent as Present.
+
+The activity ZIP includes the built meeting app under `room/`, with same-origin default URL `{Moodle URL}/mod/truelearnerszoom/room`. This keeps a supported PWA inside its own origin. To host at `https://meetings.truelearners.org`, deploy the separate meetings-app ZIP and follow its README, then set the Meeting app URL to that exact origin. A subdomain can open outside a standalone PWA depending on browser rules. Both deployments require HTTPS.
+
+Attendance is saved in Moodle first. Optional outbound JSON webhook sync uses a public HTTPS URL, configurable secret header, unique event ID and Idempotency-Key. Failed deliveries remain retryable; Moodle cron retries every five minutes and teachers can retry from the attendance report. The receiver must deduplicate event IDs. No changes to Zite are required or performed by this package. Leaving the URL blank or sync disabled does not block classes. Verify receiver field mapping with synthetic data before sending learner details.
+
+SDK/S2S setup and live attendance delivery require real credentials and portal approval. A passing PHP test or ZIP validator is not evidence of a successful Zoom call. Back up Moodle code/database/moodledata before installing. Do not uninstall an activity with attendance you need to retain. Restore a matched backup for rollback.
+
+Original activity code: GPL-3.0-or-later. The browser bundle includes the official Zoom Meeting SDK; see room/ZOOM-SDK-LICENSE.md and Zoom's developer terms. The button styling adapts SerafimCloud's Gradient Button from 21st.dev in the TrueLearners palette; see room/21ST-LICENSE.txt.

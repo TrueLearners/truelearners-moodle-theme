@@ -83,3 +83,8 @@ Added a stationary Our Partners heading, a fading logo lane, and consistent uplo
 ## Learner and account repairs 2026121815
 
 Fixed required exception arguments and separated saved profile retention from seven-day switch authorization, including administrator profiles. Staff can now refer eligible learners without receiving Sparks or priority rewards themselves. Imported the installed team directory source for development, corrected its staff-image file area, preserved submitted draft IDs and added visible-before-JavaScript photo/card fallbacks; production was inspected but not changed.
+
+
+## 2026122800 · Pocket and live-class staging packages
+
+Added encrypted read-only course downloads, the offline shell and optional theme download entry. Added a native Zoom activity and meeting room with capability-derived roles, signed launch and Moodle-first attendance/webhook retries while retaining existing recurring URLs. PHP, package and synthetic browser checks pass; live Zoom/provider authentication and production installation remain pending.

@@ -37,6 +37,18 @@ if (isloggedin() && !isguestuser() && $PAGE->course->id != SITEID &&
             'active'=>$rewardsview && ($key === 'shop' ? $shopview : !$shopview)];
     }
 }
+$pocket = null;
+if (isloggedin() && !isguestuser() && get_config('local_tlpwa', 'enabled') &&
+        class_exists(\local_tlpwa\local\exporter::class)) {
+    $params = [];
+    if ($PAGE->course->id != SITEID && has_capability('local/tlpwa:download', context_course::instance($PAGE->course->id))) {
+        $params['courseid'] = $PAGE->course->id;
+    }
+    if ($params || $dashboard || $script === '/my/courses.php') {
+        $pocket = ['url'=>(new moodle_url('/local/tlpwa/index.php', $params))->out(false),
+            'label'=>$params ? get_string('download', 'local_tlpwa') : get_string('pluginname', 'local_tlpwa')];
+    }
+}
 $secondary = [];
 $overflow = '';
 if (!$home && $PAGE->has_secondary_navigation()) {
@@ -98,7 +110,7 @@ $data = [
     'root'=>(new moodle_url('/'))->out(false), 'primary'=>$primary['moremenu'] ?? [],
     'user'=>$primary['user'] ?? [], 'visitor'=>!isloggedin() || isguestuser(),
     'agenturl'=>class_exists(\local_trueagent\ui::class) && \local_trueagent\ui::available(),
-    'calendartab'=>$calendartab, 'coursefallback'=>$coursefallback,
+    'pocket'=>$pocket, 'calendartab'=>$calendartab, 'coursefallback'=>$coursefallback,
     'secondary'=>$secondary, 'overflow'=>$overflow, 'blocks'=>$blocks, 'courseindex'=>$index,
     'activityskip'=>!empty($PAGE->cm) && empty($activity) && empty($PAGE->layout_options['noactivityheader']),
     'activity'=>$activity, 'mail'=>$OUTPUT->tlmail(), 'year'=>date('Y'),

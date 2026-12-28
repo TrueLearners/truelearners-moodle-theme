@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 require_once(__DIR__.'/../../config.php');
 require_login(null,false);require_capability('repository/tlgithub:view',context_system::instance());
-if(isguestuser()||!is_https())throw new require_login_exception();
+if(isguestuser()||!is_https())throw new require_login_exception('requireloginerror');
 $repoid=required_param('repo_id',PARAM_INT);
 $instance=$DB->get_record_sql('SELECT i.id FROM {repository_instances} i JOIN {repository} r ON r.id=i.typeid WHERE i.id=? AND r.type=?',[$repoid,'tlgithub']);
 if(!$instance)throw new invalid_parameter_exception('Unknown GitHub repository instance');

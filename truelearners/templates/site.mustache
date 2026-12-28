@@ -27,6 +27,7 @@
             <a href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}</a>
         </nav>{{/calendartab}}
         {{{overflow}}}
+        {{#pocket}}<div class="tl-pocket-entry"><a href="{{url}}"><i class="fa fa-download" aria-hidden="true"></i> {{label}}</a></div>{{/pocket}}
         {{^home}}{{^custom}}{{{output.full_header}}}{{/custom}}{{/home}}
         {{#home}}{{> theme_truelearners/home}}{{/home}}
         <div id="page-content" class="tl-layout {{#blocks}}tl-with-blocks{{/blocks}} {{#courseindex}}tl-with-index{{/courseindex}}">
