@@ -1,8 +1,5 @@
 name: Account and learner repairs
 on:
-  push:
-    branches: [main]
-    paths: [plugins/local/tlaccounts/version.php, plugins/local/tlsparks/version.php, plugins/local/tlreferrals/version.php, plugins/local/teamdirectory/version.php]
   workflow_dispatch:
 permissions:
   contents: write

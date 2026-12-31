@@ -19,7 +19,7 @@ final class accounts {
  }
  public static function loggedin(\core\event\user_loggedin $event): void {
   global $DB,$SESSION;
-  if(!empty($SESSION->tlswitching))return;
+  if(!empty($SESSION->tlswitching)||!empty($GLOBALS['tl_account_transition']))return;
   try{$SESSION->tlauthenticated=true;self::remember((int)$event->userid);}catch(\Throwable $error){error_log('Learning accounts could not remember this login');}finally{unset($SESSION->tlauthenticated);}
  }
  public static function remember(int $userid): void {
@@ -35,7 +35,7 @@ final class accounts {
  }
  public static function loggedout(\core\event\user_loggedout $event): void {
   global $SESSION;
-  if(!empty($SESSION->tladdingaccount)||!empty($SESSION->tlswitching))return;
+  if(!empty($SESSION->tladdingaccount)||!empty($SESSION->tlswitching)||!empty($GLOBALS['tl_account_transition']))return;
   if(self::browser()!==''){$rows=self::records();$uid=(int)($event->userid??($GLOBALS['USER']->id??0));if(isset($rows[$uid]))$rows[$uid]['authuntil']=0;set_config(self::key(),json_encode($rows),'local_tlaccounts');}
  }
  public static function switchto(int $userid): void {
@@ -45,7 +45,7 @@ final class accounts {
   if(!$proof||($proof['authuntil']??0)<=time()||!$user||isguestuser($user)||$user->auth==='nologin'||!is_enabled_auth($user->auth)||!hash_equals($proof['fingerprint'],hash('sha256',$user->password.'|'.$user->auth)))throw new \invalid_parameter_exception('Sign in to this account again');
   $auth=get_auth_plugin($user->auth);
   if(!empty($auth->config->expiration)&&$auth->config->expiration==1&&(int)$auth->password_expire($user->username)<0)throw new \invalid_parameter_exception('Sign in again');
-  $SESSION->tlswitching=true;
-  try{complete_user_login($user);}finally{unset($SESSION->tlswitching);}
+  $GLOBALS['tl_account_transition']=true;$SESSION->tlswitching=true;
+  try{complete_user_login($user);}finally{unset($SESSION->tlswitching,$GLOBALS['tl_account_transition']);}
  }
 }

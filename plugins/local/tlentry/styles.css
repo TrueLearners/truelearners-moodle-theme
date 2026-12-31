@@ -1,0 +1,206 @@
+body.local-tlentry-page{background:#fffdf5}.local-tlentry-page #page-header,.local-tlentry-page .secondary-navigation{display:none}.local-tlentry-page #region-main,.local-tlentry-page #page-content{background:transparent;border:0;padding:0}.tlentry-shell{--tl-primarycolor:#123c35;--tl-pagecolor:#fffdf5;display:grid;grid-template-columns:1fr;width:100%;min-height:85svh;background:var(--tl-pagecolor);color:var(--tl-textcolor);font:16px/1.6 system-ui,sans-serif}.tlentry-shell *{box-sizing:border-box}.tlentry-with-media{grid-template-columns:minmax(320px,1fr) minmax(320px,1.05fr)}.tlentry-form{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column}.tlentry-brand{color:var(--tl-primarycolor);font-size:29px;font-weight:750;text-decoration:none!important;letter-spacing:-.05em;width:fit-content}.tlentry-serif{font:italic 600 1.12em Georgia,serif}.tlentry-brand img{width:180px;max-height:80px;object-fit:contain}.tlentry-form-inner{max-width:430px;width:100%;margin:auto;padding:48px 0}.tlentry-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--tl-mutedcolor)}.tlentry-shell h1{font-size:clamp(32px,3.2vw,49px);line-height:1.12;letter-spacing:-.045em;color:var(--tl-textcolor);margin:18px 0}.tlentry-intro{color:var(--tl-mutedcolor);margin-bottom:32px}.tlentry-choice{display:flex;justify-content:space-between;gap:20px;border-block:1px solid #b8c9bf;padding:20px 0;margin-bottom:24px;color:var(--tl-primarycolor)}.tlentry-choice small,.tlentry-password span{display:block;color:var(--tl-mutedcolor);font-size:14px;font-weight:400}.tlentry-methods{display:grid;gap:13px}.tlentry-gradient{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:60px;padding:17px 22px;background:linear-gradient(115deg,var(--tl-primarycolor),#007461 62%,#17574d);background-size:160% 100%;color:#fff!important;border:1px solid #0f5e50;border-radius:10px;box-shadow:0 4px 0 #dec461;text-decoration:none!important;font-weight:650;transition:background-position .3s,transform .2s,box-shadow .2s}.tlentry-gradient:hover{background-position:100% 0;transform:translateY(-1px);box-shadow:0 5px 0 #dec461}.tlentry-password{display:block;padding:20px 0;color:var(--tl-primarycolor)}.tlentry-old{display:flex;justify-content:space-between;align-items:center;min-height:56px;width:100%;padding:14px 20px;border:1px solid #9fb7a9;border-radius:10px;background:#eef2e9;color:var(--tl-primarycolor)!important;font-weight:650;margin-top:27px;text-decoration:none!important}.tlentry-disabled{border:1px solid #c7d2ca;padding:16px;border-radius:9px}.tlentry-disabled small{display:block;color:#526b62}.tlentry-back{display:inline-block;color:var(--tl-primarycolor);margin-top:14px}.tlentry-security{font-size:12px;color:var(--tl-mutedcolor);margin-top:20px}.tlentry-shell a:focus-visible,.tlentry-shell button:focus-visible{outline:3px solid #ce6a21;outline-offset:4px}.tlentry-visual{position:relative;min-height:550px;margin:18px;background:#e8eddc;border-radius:12px;overflow:hidden}.tlentry-slides,.tlentry-slides figure{height:100%;margin:0}.tlentry-slides figure{position:absolute;inset:0}.tlentry-slides img{width:100%;height:100%;object-fit:cover}.tlentry-slides figcaption{position:absolute;bottom:0;left:0;right:0;padding:70px 36px 85px;background:linear-gradient(transparent,rgba(6,32,26,.85));color:#fff;font:italic 500 clamp(24px,3vw,40px)/1.2 Georgia,serif;white-space:pre-wrap}.tlentry-slides figcaption:empty{display:none}.tlentry-carousel-controls{position:absolute;bottom:24px;left:30px;right:30px;display:flex;align-items:center;gap:18px;color:#fff}.tlentry-carousel-controls button{background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border:1px solid #fff;color:#123c35;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer}.tlentry-carousel-controls span{background:#123c35;padding:4px 12px;border-radius:8px;font-size:13px}.tlentry-testimonials{grid-column:1/-1;padding:24px 5vw;border-top:1px solid #bdcfc4}.tlentry-testimonials blockquote{font:italic 24px/1.5 Georgia,serif}.tlentry-shell [hidden]{display:none!important}@media(max-width:760px){.tlentry-with-media{grid-template-columns:1fr}.tlentry-form{padding:26px}.tlentry-form-inner{padding:32px 0}.tlentry-visual{min-height:320px;margin:0 20px 25px}.tlentry-slides figcaption{font-size:26px}}@media(prefers-reduced-motion:reduce){.tlentry-gradient{transition:none}.tlentry-gradient:hover{transform:none}}
+
+/* Adapted from SerafimCloud Gradient Button (MIT), retrieved through 21st MCP. */
+
+  @property --tlentry-pos-x {
+    syntax: '<percentage>';
+    initial-value: 11.14%;
+    inherits: false;
+  }
+
+  @property --tlentry-pos-y {
+    syntax: '<percentage>';
+    initial-value: 140%;
+    inherits: false;
+  }
+
+  @property --tlentry-spread-x {
+    syntax: '<percentage>';
+    initial-value: 150%;
+    inherits: false;
+  }
+
+  @property --tlentry-spread-y {
+    syntax: '<percentage>';
+    initial-value: 180.06%;
+    inherits: false;
+  }
+
+  @property --tlentry-color-1 {
+    syntax: '<color>';
+    initial-value: #123c35;
+    inherits: false;
+  }
+
+  @property --tlentry-color-2 {
+    syntax: '<color>';
+    initial-value: #005e50;
+    inherits: false;
+  }
+
+  @property --tlentry-color-3 {
+    syntax: '<color>';
+    initial-value: #087564;
+    inherits: false;
+  }
+
+  @property --tlentry-color-4 {
+    syntax: '<color>';
+    initial-value: #aa7938;
+    inherits: false;
+  }
+
+  @property --tlentry-color-5 {
+    syntax: '<color>';
+    initial-value: #d4b450;
+    inherits: false;
+  }
+
+  @property --tlentry-border-angle {
+    syntax: '<angle>';
+    initial-value: 20deg;
+    inherits: true;
+  }
+
+  @property --tlentry-border-color-1 {
+    syntax: '<color>';
+    initial-value: hsla(340, 75%, 60%, 0.2);
+    inherits: true;
+  }
+
+  @property --tlentry-border-color-2 {
+    syntax: '<color>';
+    initial-value: hsla(340, 75%, 40%, 0.75);
+    inherits: true;
+  }
+
+  @property --tlentry-stop-1 {
+    syntax: '<percentage>';
+    initial-value: 37.35%;
+    inherits: false;
+  }
+
+  @property --tlentry-stop-2 {
+    syntax: '<percentage>';
+    initial-value: 61.36%;
+    inherits: false;
+  }
+
+  @property --tlentry-stop-3 {
+    syntax: '<percentage>';
+    initial-value: 78.42%;
+    inherits: false;
+  }
+
+  @property --tlentry-stop-4 {
+    syntax: '<percentage>';
+    initial-value: 89.52%;
+    inherits: false;
+  }
+
+  @property --tlentry-stop-5 {
+    syntax: '<percentage>';
+    initial-value: 100%;
+    inherits: false;
+  }
+
+
+  .tlentry-gradient {
+    
+    background: radial-gradient(
+      var(--tlentry-spread-x) var(--tlentry-spread-y) at var(--tlentry-pos-x) var(--tlentry-pos-y),
+      var(--tlentry-color-1) var(--tlentry-stop-1),
+      var(--tlentry-color-2) var(--tlentry-stop-2),
+      var(--tlentry-color-3) var(--tlentry-stop-3),
+      var(--tlentry-color-4) var(--tlentry-stop-4),
+      var(--tlentry-color-5) var(--tlentry-stop-5)
+    );
+    transition:
+      --tlentry-pos-x 0.5s,
+      --tlentry-pos-y 0.5s,
+      --tlentry-spread-x 0.5s,
+      --tlentry-spread-y 0.5s,
+      --tlentry-color-1 0.5s,
+      --tlentry-color-2 0.5s,
+      --tlentry-color-3 0.5s,
+      --tlentry-color-4 0.5s,
+      --tlentry-color-5 0.5s,
+      --tlentry-border-angle 0.5s,
+      --tlentry-border-color-1 0.5s,
+      --tlentry-border-color-2 0.5s,
+      --tlentry-stop-1 0.5s,
+      --tlentry-stop-2 0.5s,
+      --tlentry-stop-3 0.5s,
+      --tlentry-stop-4 0.5s,
+      --tlentry-stop-5 0.5s;
+  }
+
+  .tlentry-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      var(--tlentry-border-angle),
+      var(--tlentry-border-color-1),
+      var(--tlentry-border-color-2)
+    );
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .tlentry-gradient:hover {
+    --tlentry-pos-x: 0%;
+    --tlentry-pos-y: 91.51%;
+    --tlentry-spread-x: 120.24%;
+    --tlentry-spread-y: 103.18%;
+    --tlentry-color-1: #006653;
+    --tlentry-color-2: #14574a;
+    --tlentry-color-3: #87702b;
+    --tlentry-color-4: #164238;
+    --tlentry-color-5: #123c35;
+    --tlentry-border-angle: 190deg;
+    --tlentry-border-color-1: hsla(340, 78%, 90%, 0.1);
+    --tlentry-border-color-2: hsla(340, 75%, 90%, 0.6);
+    --tlentry-stop-1: 0%;
+    --tlentry-stop-2: 8.8%;
+    --tlentry-stop-3: 21.44%;
+    --tlentry-stop-4: 71.34%;
+    --tlentry-stop-5: 85.76%;
+  }
+
+  .tlentry-gradient-variant {
+    --tlentry-color-1: #000022;
+    --tlentry-color-2: #1f3f6d;
+    --tlentry-color-3: #469396;
+    --tlentry-color-4: #f1ffa5;
+    --tlentry-border-angle: 200deg;
+    --tlentry-border-color-1: hsla(320, 75%, 90%, 0.6);
+    --tlentry-border-color-2: hsla(320, 50%, 90%, 0.15);
+  }
+
+  .tlentry-gradient-variant:hover {
+    --tlentry-pos-x: 0%;
+    --tlentry-pos-y: 95.51%;
+    --tlentry-spread-x: 110.24%;
+    --tlentry-spread-y: 110.2%;
+    --tlentry-color-1: #000020;
+    --tlentry-color-2: #f1ffa5;
+    --tlentry-color-3: #469396;
+    --tlentry-color-4: #1f3f6d;
+    --tlentry-color-5: #123c35;
+    --tlentry-stop-1: 0%;
+    --tlentry-stop-2: 10%;
+    --tlentry-stop-3: 35.44%;
+    --tlentry-stop-4: 71.34%;
+    --tlentry-stop-5: 90.76%;
+    --tlentry-border-angle: 210deg;
+    --tlentry-border-color-1: hsla(320, 75%, 90%, 0.2);
+    --tlentry-border-color-2: hsla(320, 50%, 90%, 0.75);
+  }
+
+@media(prefers-reduced-motion:reduce){.tlentry-gradient{transition:none!important}}
+
+body.local-tlentry-page{margin:0;min-height:100svh}.local-tlentry-page #page,.local-tlentry-page .tl-width,.local-tlentry-page #page-content,.local-tlentry-page #region-main-box,.local-tlentry-page #region-main{width:100%;max-width:none;margin:0;padding:0;min-width:0}.local-tlentry-page .tlentry-shell{min-height:100svh;width:100%;max-width:none}.local-tlentry-page .tlentry-form{min-height:100svh}@media(prefers-reduced-motion:no-preference){.tlentry-form-inner{animation:tlentry-arrive .65s cubic-bezier(.2,.7,.2,1) both}.tlentry-choice,.tlentry-old{transition:transform .25s ease,background-color .25s ease}.tlentry-choice:hover,.tlentry-old:hover{transform:translateY(-2px)}@keyframes tlentry-arrive{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}}

@@ -1,0 +1,22 @@
+name: Login and switching repair
+on:
+  push:
+    paths: [.github/workflows/login-accounts-repair.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --prefix tests @php-wasm/universal@3.1.71 @php-wasm/node@3.1.71
+      - run: node tests/accounts-security.mjs
+      - run: find plugins/local/tlentry plugins/local/tlaccounts -name '*.php' -exec php -l {} \;
+      - run: python3 scripts/package-features.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create login-accounts-2026123101 dist/local-tlentry-2026123101.zip dist/local-tlaccounts-2026123101.zip --target "$GITHUB_SHA" --title 'Full-page login and account transition repair' --notes 'Expands TLentry to the viewport with reduced-motion-aware transitions. Preserves account proofs during account transitions while retaining weekly expiry and explicit sign-out revocation. Live two-account testing still required.'
