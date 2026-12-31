@@ -205,7 +205,7 @@ export default function HowItWorks({
           >
             {data.length > 1 && (
               <svg
-                className="absolute top-0 left-0 w-full h-full pointer-events-none hidden lg:block z-0"
+                className="absolute top-0 left-0 w-full h-full pointer-events-none tl-registration-path z-0"
                 viewBox={`0 0 1000 ${height}`}
                 preserveAspectRatio="none"
               >

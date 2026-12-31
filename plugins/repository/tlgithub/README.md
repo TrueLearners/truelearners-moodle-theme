@@ -17,3 +17,9 @@ Device/refresh flow: https://docs.github.com/en/apps/oauth-apps/building-oauth-a
 Moodle repository API: https://moodledev.io/docs/4.5/apis/plugintypes/repository
 
 Local tests substitute HTTP and token encryption because the local PHP-WASM runtime lacks Sodium. GitHub Actions additionally runs Moodle's actual encryption implementation under native PHP with Sodium. Live authorization requires your GitHub App configuration and is not claimed as tested before setup.
+
+## 2026123103 popup repair
+
+Device polling continues while the popup is in the background and resumes on visibility or restored-page events. Success refreshes the originating repository explicitly. If the opener is gone, the popup confirms success and tells the user to reselect GitHub releases; it no longer silently swallows that condition. Requests have a timeout and retain recoverable retry behavior. No credentials, scopes or capability grants are changed.
+
+The automated popup, PHP device-flow, refresh and ZIP-download fixtures pass. Live private-release authorization/download remains a separate authenticated check; do not treat these fixtures as evidence of GitHub App installation access. Install the ZIP as an update, purge Moodle caches, then test in the file picker. Selecting a ZIP imports it only; installation still requires Moodle validation and confirmation.

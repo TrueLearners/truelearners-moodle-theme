@@ -38,8 +38,8 @@ final class design {
             if ($mode === 'home') {
                 $page->requires->js_call_amd('theme_truelearners/public-lazy', 'init');
                 $page->requires->js_call_amd('theme_truelearners/home-widgets', 'init');
-                $page->requires->css(new \moodle_url('/theme/truelearners/assets/registration.css',['v'=>2026121814]));
-                $page->requires->js(new \moodle_url('/theme/truelearners/assets/registration.js',['v'=>2026121814]));
+                $page->requires->css(new \moodle_url('/theme/truelearners/assets/registration.css',['v'=>2026123103]));
+                $page->requires->js(new \moodle_url('/theme/truelearners/assets/registration.js',['v'=>2026123103]));
             }
         }
     }

@@ -1,3 +1,9 @@
+# Checkpoint rendering repair · 2026123103
+
+Restores the supplied @chamaac / 21st How It Works component by waiting for DOM readiness before mounting. The content remains available as a plain ordered list without JavaScript. Scoped connector visibility avoids Moodle's global hidden utility. Changes the existing live user-count label to Active learners without hard-coding a count. Registration asset revisions invalidate stale browser caches.
+
+Browser fixture: five cards render with the script before the page body at 375, 768 and 1440 pixels without horizontal overflow. This is a component fixture, not an authenticated full Moodle integration test. Keep the prior theme ZIP and back up code/database/moodledata. Test the upgrade on staging, then purge Moodle caches after updating. Roll back code and database from the same backup if necessary.
+
 # Pocket integration · 2026122800
 
 Adds a course download entry and dashboard link when local_tlpwa is installed and enabled. Existing navigation and integrations are preserved. Pocket remains optional; no extra navbar item is added. The theme still has zero parents. New integration checks use fixtures; authenticated Moodle role testing remains required on staging.

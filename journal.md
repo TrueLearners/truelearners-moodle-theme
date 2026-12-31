@@ -84,7 +84,9 @@ Added a stationary Our Partners heading, a fading logo lane, and consistent uplo
 
 Fixed required exception arguments and separated saved profile retention from seven-day switch authorization, including administrator profiles. Staff can now refer eligible learners without receiving Sparks or priority rewards themselves. Imported the installed team directory source for development, corrected its staff-image file area, preserved submitted draft IDs and added visible-before-JavaScript photo/card fallbacks; production was inspected but not changed.
 
-
 ## 2026122800 · Pocket and live-class staging packages
 
-Added encrypted read-only course downloads, the offline shell and optional theme download entry. Added a native Zoom activity and meeting room with capability-derived roles, signed launch and Moodle-first attendance/webhook retries while retaining existing recurring URLs. PHP, package and synthetic browser checks pass; live Zoom/provider authentication and production installation remain pending.
+Added encrypted read-only course downloads, the public offline shell and optional theme download entry. Added a native Zoom activity and meeting room with capability-derived roles, single-use signed launch and Moodle-first attendance/webhook retries; retained existing recurring meeting URLs. PHP, package and synthetic browser tests pass, while real Zoom credentials, identity-provider sign-in and production installation remain pending.
+
+## Checkpoint cards and GitHub picker repair · 2026123103
+The theme now waits for the homepage DOM before mounting the supplied checkpoint component and labels the existing count Active learners. GitHub device polling continues in the background and reports a recoverable return state when its file picker is unavailable. Component-browser and automated flow/download fixtures pass; live private-release import remains an authenticated integration check.

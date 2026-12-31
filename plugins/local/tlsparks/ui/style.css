@@ -25,3 +25,6 @@
  [data-sparks-ui=registration] .tl-registration-track>[data-tl-reveal]:nth-of-type(even){--tw-rotate:-3deg}
 }
 [data-sparks-ui] .text-primary{color:var(--spark-teal)!important}
+
+[data-sparks-ui=registration] .tl-registration-path{display:none}
+@media(min-width:1024px){[data-sparks-ui=registration] .tl-registration-path{display:block!important}}
