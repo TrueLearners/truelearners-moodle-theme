@@ -19,4 +19,4 @@ jobs:
       - run: python3 scripts/package-features.py
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create login-accounts-2026123101 dist/local-tlentry-2026123101.zip dist/local-tlaccounts-2026123101.zip --target "$GITHUB_SHA" --title 'Full-page login and account transition repair' --notes 'Expands TLentry to the viewport with reduced-motion-aware transitions. Preserves account proofs during account transitions while retaining weekly expiry and explicit sign-out revocation. Live two-account testing still required.'
+        run: gh release create login-accounts-2026123102 dist/local-tlentry-2026123102.zip dist/local-tlaccounts-2026123101.zip --target "$GITHUB_SHA" --title 'Full-page login and account transition repair' --notes 'Expands TLentry to the viewport with reduced-motion-aware transitions. Preserves account proofs during account transitions while retaining weekly expiry and explicit sign-out revocation. Live two-account testing still required.'
