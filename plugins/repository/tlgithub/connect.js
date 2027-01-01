@@ -26,7 +26,7 @@ function init(){
   try{
    const body=new URLSearchParams(new FormData(form));body.set('ajax','1');
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
-   let response;try{response=await fetch(form.action||location.href,{method:'POST',body,credentials:'same-origin',headers:{Accept:'application/json'},signal:controller.signal});}finally{clearTimeout(timeout);}
+   let response;try{response=await fetch(form.getAttribute('action')||location.href,{method:'POST',body,credentials:'same-origin',headers:{Accept:'application/json'},signal:controller.signal});}finally{clearTimeout(timeout);}
    if(!response.ok||response.redirected)throw Error('Connection request failed or Moodle session expired');
    const data=await response.json();status.textContent=data.message;
    if(data.status==='connected'){connected();return;}

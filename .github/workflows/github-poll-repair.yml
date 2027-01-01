@@ -1,0 +1,22 @@
+name: GitHub device endpoint repair
+on:
+  push:
+    paths: [.github/workflows/github-poll-repair.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --prefix tests @php-wasm/universal@3.1.71 @php-wasm/node@3.1.71
+      - run: node tests/github-popup.mjs && node tests/github-device-flow.mjs && node tests/github-repository.mjs
+      - run: find plugins/repository/tlgithub -name '*.php' -exec php -l {} \;
+      - run: python3 scripts/package-features.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create github-poll-2027010101 dist/repository-tlgithub-2027010101.zip --target "$GITHUB_SHA" --title 'GitHub polling endpoint repair' --notes 'Fixes a hidden action input shadowing form.action and sending approval polls to the wrong URL. Includes a regression fixture for named form controls. Live private release download must be checked in an authenticated Moodle session.'

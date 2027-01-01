@@ -18,7 +18,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     }
 }
 $pending=\repository_tlgithub\local\device_flow::read($flow,$repoid);
-$PAGE->requires->js(new moodle_url('/repository/tlgithub/connect.js',['v'=>2026123103]));
+$PAGE->requires->js(new moodle_url('/repository/tlgithub/connect.js',['v'=>2027010101]));
 echo $OUTPUT->header(),'<main style="max-width:34rem;margin:2rem auto;padding:1.5rem;background:#fffdf5;border:1px solid #bfd0c5;border-radius:1.2rem;color:#123c35"><h1>Connect GitHub releases</h1><p>Authorize the GitHub account that has access to your repositories. For TrueLearners, select the TL account.</p><p role="status" id="github-status">',s($message),'</p>';
 if($pending&&$pending->state==='pending'&&$pending->expires>time()){
     echo '<p>Your one-time code: <strong>',s($pending->code),'</strong></p><p>',html_writer::link('https://github.com/login/device','Continue to GitHub',['target'=>'_blank','rel'=>'noopener noreferrer']),'</p><form method="post" id="github-poll" data-interval="',(int)$pending->interval,'"><input type="hidden" name="sesskey" value="',sesskey(),'"><input type="hidden" name="repo_id" value="',$repoid,'"><input type="hidden" name="flow" value="',s($flow),'"><input type="hidden" name="action" value="poll"><button class="btn btn-primary">Check connection</button></form><p>Moodle checks automatically after you approve GitHub. Keep this window open.</p>';
