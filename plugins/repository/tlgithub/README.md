@@ -27,3 +27,8 @@ The automated popup, PHP device-flow, refresh and ZIP-download fixtures pass. Li
 ## 2027010101 named-control endpoint repair
 
 The previous popup repair accidentally used form.action, but a hidden input named action shadows that browser property. Polling now reads the literal action attribute, falling back to the current URL. The fixture deliberately supplies an input-like action property and asserts the exact polling URL. This fixes the frontend routing error without altering OAuth scope, credentials or Moodle permission checks.
+
+
+## 2027010102 OAuth wire encoding
+
+Moodle sets the PHP query separator for HTML. OAuth form bodies now explicitly use ampersands with RFC 3986 encoding. Regression fixtures run under the Moodle HTML separator setting. The classroom also uses the component SDK password field populated with the actual meeting passcode from Zoom, rather than the encrypted link parameter; ZAK remains host-only.

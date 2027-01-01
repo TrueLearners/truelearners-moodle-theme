@@ -19,4 +19,4 @@ jobs:
       - run: python3 scripts/package-features.py
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create github-poll-2027010101 dist/repository-tlgithub-2027010101.zip --target "$GITHUB_SHA" --title 'GitHub polling endpoint repair' --notes 'Fixes a hidden action input shadowing form.action and sending approval polls to the wrong URL. Includes a regression fixture for named form controls. Live private release download must be checked in an authenticated Moodle session.'
+        run: gh release create github-poll-2027010102 dist/repository-tlgithub-2027010102.zip --target "$GITHUB_SHA" --title 'GitHub OAuth wire encoding repair' --notes 'Fixes a hidden action input shadowing form.action and sending approval polls to the wrong URL. Includes a regression fixture for named form controls. Live private release download must be checked in an authenticated Moodle session.'
